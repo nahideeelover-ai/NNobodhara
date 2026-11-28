@@ -1957,8 +1957,7 @@ window.onload = function(){
   populateThemeFieldsInAdmin();
   renderCategoryPills('');
 
-  // No automatic login on opening website
-  localStorage.removeItem('userPhone');
+  // Restore customer header UI & session state on page load/refresh
   updateCustomerHeaderUI();
 };
 
@@ -3751,7 +3750,7 @@ async function initSupabaseSync(){
   }
   await loadProductsFromCloud();
   await loadShopSettingsFromCloud();
-  if(isAdmin) await loadOrdersFromCloud();
+  if(isAdmin) { await loadOrdersFromCloud(); } else { await loadCustomerOrdersFromCloud(); }
   subscribeSupabaseChanges();
   populateCategoryDropdowns(); populateDeliveryOptions(); render();
   if(isAdmin){ renderOrders(); renderUsers(); renderAnalytics(); }
