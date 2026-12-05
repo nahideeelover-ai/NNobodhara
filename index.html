@@ -3591,7 +3591,7 @@ function renderOrders(){
           ${itemImageHtml}
           <div style="flex:1;">
             <strong style="color:var(--gold);font-size:15px;">${it.name}</strong>${imgNameBadge}<br>
-            <span style="font-size:13px;color:var(--muted);">পরিমাণ: <strong>${it.qty || 1}</strong> টি | একক মূল্য: ৳${it.price}</span>
+            <span style="font-size:13px;color:var(--muted);">পরিমাণ: <strong>${it.qty || 1}</strong> ${it.unit || 'টি'} | একক মূল্য: ৳${it.price}</span>
           </div>
           <div style="font-size:15px;font-weight:bold;color:#fff;">৳${Number(it.price) * (it.qty || 1)}</div>
         </div>
@@ -3859,7 +3859,7 @@ function renderCustomerOrders(){
           ${itemImageHtml}
           <div style="flex:1;">
             <strong style="color:var(--gold);font-size:14px;">${it.name}</strong>${imgNameBadge}<br>
-            <small style="color:var(--muted);">পরিমাণ: <strong>${it.qty || 1}</strong> টি | একক মূল্য: ৳${it.price}</small>
+            <small style="color:var(--muted);">পরিমাণ: <strong>${it.qty || 1}</strong> ${it.unit || 'টি'} | একক মূল্য: ৳${it.price}</small>
           </div>
           <div style="font-size:14px;font-weight:bold;color:#fff;">৳${Number(it.price) * (it.qty || 1)}</div>
         </div>
@@ -3932,7 +3932,7 @@ function printOrderMemo(orderId){
         <td>${idx + 1}</td>
         <td><img src="${img}" style="width:35px;height:35px;object-fit:cover;vertical-align:middle;margin-right:6px;border-radius:4px;"> ${it.name}${imgNameText}</td>
         <td>${ord.color || '-'}</td>
-        <td>${it.qty || 1}</td>
+        <td>${it.qty || 1} ${it.unit || 'টি'}</td>
         <td>৳ ${Number(it.price) * (it.qty || 1)}</td>
       </tr>
     `;
@@ -4407,4 +4407,4 @@ syncNavigationUI();
   </div>
 </div>
 </body>
-          </html>
+  </html>
