@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta name="google-site-verification" content="fkwkZUA7UE1-QgkIF5Wb2SRWCYdsWdZ6632WCGHFnto" />
+<meta name="google-site-verification" content="fkwkZUA7UE1-QgkIF5Wb2SRWCYdsWdZ6632WCGHFnto" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>নবধারা অনলাইন শপ</title>
+  <title>নবধারা অনলাইন শপ</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <!-- SUPABASE CLIENT: Shared cloud database, authentication and storage -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -630,6 +630,11 @@ button:hover{
   word-break: break-word;
   flex: 1 1 100%;
 }
+
+/* LIVE UNIT CONVERTER STYLES */
+.image-preview-item { transition: all 0.3s ease; }
+#sliderUnitConverterBox input:focus, #sliderUnitConverterBox select:focus { border-color: var(--gold-hover); }
+
 </style>
 
 </head>
@@ -808,6 +813,37 @@ button:hover{
   <div class="slider-counter" id="sliderCounter">1 / 1</div>
 
   <div id="sliderThumbnails" style="display:flex;gap:8px;margin-top:10px;max-width:90vw;overflow-x:auto;padding:5px 0;"></div>
+
+    <!-- LIVE UNIT CONVERTER & PRICE CALCULATOR PANEL -->
+  <div id="sliderUnitConverterBox" style="background:rgba(20,20,28,0.95);border:1px solid var(--gold);border-radius:12px;padding:12px 16px;margin:12px 0;width:92%;max-width:550px;box-shadow:0 4px 15px rgba(0,0,0,0.5);">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid #333;padding-bottom:6px;">
+      <span style="color:var(--gold);font-weight:bold;font-size:14px;"><i class="fa-solid fa-calculator"></i> লাইভ ইউনিট কনভার্টার ও অটো ক্যালকুলেটর</span>
+      <span id="sliderMinNotice" style="font-size:12px;color:var(--warning);font-weight:bold;"></span>
+    </div>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;">
+      <div>
+        <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:2px;">পছন্দসই পরিমাণ (Qty):</label>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button type="button" onclick="adjustSliderQty(-1)" style="width:32px;height:34px;padding:0;margin:0;font-size:16px;background:#2a2a36;border:1px solid #444;border-radius:6px;color:#fff;cursor:pointer;">-</button>
+          <input type="number" id="sliderTargetQtyInput" step="any" value="1" oninput="updateSliderCalculation()" style="flex:1;padding:5px;margin:0;text-align:center;font-weight:bold;font-size:14px;background:#101016;color:var(--text);border:1px solid var(--gold);border-radius:6px;">
+          <button type="button" onclick="adjustSliderQty(1)" style="width:32px;height:34px;padding:0;margin:0;font-size:16px;background:#2a2a36;border:1px solid #444;border-radius:6px;color:#fff;cursor:pointer;">+</button>
+        </div>
+      </div>
+      
+      <div>
+        <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:2px;">একক রূপান্তর (Unit):</label>
+        <select id="sliderTargetUnitSelect" onchange="updateSliderCalculation()" style="width:100%;padding:6px;margin:0;font-size:13px;background:#101016;color:var(--gold);border:1px solid var(--gold);border-radius:6px;font-weight:bold;">
+        </select>
+      </div>
+    </div>
+    
+    <div style="background:#0e0e14;padding:8px 12px;border-radius:8px;border:1px solid #282836;text-align:center;">
+      <div style="font-size:11px;color:var(--muted);">অটোমেটিক হিসাবকৃত প্রদেয় দাম:</div>
+      <div id="sliderCalcResult" style="font-size:18px;font-weight:bold;color:var(--gold);margin-top:2px;">৳ 0.00</div>
+      <div id="sliderCalcExplanation" style="font-size:11px;color:#8e8e9e;margin-top:2px;"></div>
+    </div>
+  </div>
 
   <button class="btn-success" onclick="selectCurrentSliderVariant()" style="margin-top:15px;width:auto;padding:10px 22px;font-size:14px;font-weight:bold;box-shadow:15px 4px 15px rgba(46,125,50,0.4);">
     <i class="fa-solid fa-check-circle"></i> 📌📌এই ছবি / ভিডিও ডিজাইনটি পছন্দ করতে এই সবুজ অংশে press করুন📎
@@ -1167,7 +1203,7 @@ function showCustomAlert(message, title = 'বিজ্ঞপ্তি', type = 
 
     dialogModal.classList.remove('hidden');
     document.body.classList.add('modal-open');
-    okBtn.focus();
+    if(typeof okBtn.focus === "function") okBtn.focus();
 
     const cleanup = () => {
       dialogModal.classList.add('hidden');
@@ -1226,7 +1262,7 @@ function showCustomConfirm(message, title = 'নিশ্চিতকরণ', ty
 
     dialogModal.classList.remove('hidden');
     document.body.classList.add('modal-open');
-    okBtn.focus();
+    if(typeof okBtn.focus === "function") okBtn.focus();
 
     const cleanup = () => {
       dialogModal.classList.add('hidden');
@@ -1336,22 +1372,32 @@ let shopThemeSettings = JSON.parse(localStorage.getItem('shopThemeSettings') || 
   overlayOpacity: 75
 }));
 
-// MEDIA URL PARSER (IMAGES & VIDEOS)
+// MEDIA URL PARSER (IMAGES & VIDEOS) WITH PER-IMAGE FIELDS
 function parseMediaUrl(item) {
-  if(!item) return { type: 'image', url: 'https://via.placeholder.com/300?text=No+Image', name: '' };
+  if(!item) return { type: 'image', url: 'https://via.placeholder.com/300?text=No+Image', name: '', price: null, costPrice: null, baseQty: 1, unit: '', minQty: 1 };
   
   let rawUrl = '';
   let mediaName = '';
+  let price = null;
+  let costPrice = null;
+  let baseQty = 1;
+  let unit = '';
+  let minQty = 1;
   
   if(typeof item === 'object' && item !== null){
     rawUrl = item.url || '';
     mediaName = item.name || '';
+    price = (item.price !== undefined && item.price !== null && item.price !== '') ? Number(item.price) : null;
+    costPrice = (item.costPrice !== undefined && item.costPrice !== null && item.costPrice !== '') ? Number(item.costPrice) : null;
+    baseQty = (item.baseQty !== undefined && item.baseQty !== null && item.baseQty !== '') ? Number(item.baseQty) : 1;
+    unit = item.unit || '';
+    minQty = (item.minQty !== undefined && item.minQty !== null && item.minQty !== '') ? Number(item.minQty) : 1;
   } else {
     rawUrl = String(item);
   }
 
   const trimmed = rawUrl.trim();
-  if(!trimmed) return { type: 'image', url: 'https://via.placeholder.com/300?text=No+Image', name: mediaName };
+  if(!trimmed) return { type: 'image', url: 'https://via.placeholder.com/300?text=No+Image', name: mediaName, price, costPrice, baseQty, unit, minQty };
 
   // YOUTUBE
   if(trimmed.includes('youtube.com') || trimmed.includes('youtu.be')){
@@ -1368,19 +1414,98 @@ function parseMediaUrl(item) {
         type: 'youtube',
         url: trimmed,
         embedUrl: `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`,
-        name: mediaName
+        name: mediaName, price, costPrice, baseQty, unit, minQty
       };
     }
   }
 
   // DIRECT VIDEO (.mp4, .webm, .ogg)
   if(/\.(mp4|webm|ogg)(\?.*)?$/i.test(trimmed)){
-    return { type: 'video', url: trimmed, name: mediaName };
+    return { type: 'video', url: trimmed, name: mediaName, price, costPrice, baseQty, unit, minQty };
   }
 
   // IMAGE
-  return { type: 'image', url: trimmed, name: mediaName };
+  return { type: 'image', url: trimmed, name: mediaName, price, costPrice, baseQty, unit, minQty };
 }
+
+
+// ==========================================
+// DYNAMIC UNIT CONVERSION & PRICE CALCULATOR
+// ==========================================
+
+function normalizeUnitName(u) {
+  if(!u) return '';
+  const s = String(u).trim().toLowerCase();
+  if(['kg', 'কেজি', 'কিলো', 'kilo'].includes(s)) return 'কেজি';
+  if(['gram', 'গ্রাম', 'g', 'gm'].includes(s)) return 'গ্রাম';
+  if(['pound', 'পাউন্ড', 'lb', 'lbs'].includes(s)) return 'পাউন্ড';
+  if(['pcs', 'pc', 'পিস', 'piece', 'pieces'].includes(s)) return 'পিস';
+  if(['dozen', 'ডজন', 'doz'].includes(s)) return 'ডজন';
+  if(['hali', 'হালি'].includes(s)) return 'হালি';
+  if(['bag', 'ব্যাগ'].includes(s)) return 'ব্যাগ';
+  if(['gaj', 'গজ', 'yard'].includes(s)) return 'গজ';
+  if(['gira', 'গিড়া', 'girah'].includes(s)) return 'গিড়া';
+  if(['liter', 'লিটার', 'l', 'ltr'].includes(s)) return 'লিটার';
+  if(['ml', 'মিলি লিটার', 'মিলি'].includes(s)) return 'মিলি লিটার';
+  return u;
+}
+
+function convertQuantityToBase(qty, unit) {
+  const norm = normalizeUnitName(unit);
+  const q = Number(qty) || 0;
+  
+  // WEIGHT GROUP (Base: 1 KG)
+  if(norm === 'কেজি') return { baseQty: q, baseUnit: 'কেজি', category: 'weight' };
+  if(norm === 'গ্রাম') return { baseQty: q / 1000, baseUnit: 'কেজি', category: 'weight' };
+  if(norm === 'পাউন্ড') return { baseQty: q * 0.45359237, baseUnit: 'কেজি', category: 'weight' };
+
+  // VOLUME GROUP (Base: 1 Liter)
+  if(norm === 'লিটার') return { baseQty: q, baseUnit: 'লিটার', category: 'volume' };
+  if(norm === 'মিলি লিটার') return { baseQty: q / 1000, baseUnit: 'লিটার', category: 'volume' };
+
+  // COUNT GROUP (Base: 1 Pc)
+  if(norm === 'পিস' || norm === 'ব্যাগ') return { baseQty: q, baseUnit: 'পিস', category: 'count' };
+  if(norm === 'ডজন') return { baseQty: q * 12, baseUnit: 'পিস', category: 'count' };
+  if(norm === 'হালি') return { baseQty: q * 4, baseUnit: 'পিস', category: 'count' };
+
+  // LENGTH GROUP (Base: 1 Gaj)
+  if(norm === 'গজ') return { baseQty: q, baseUnit: 'গজ', category: 'length' };
+  if(norm === 'গিড়া') return { baseQty: q / 16, baseUnit: 'গজ', category: 'length' };
+
+  return { baseQty: q, baseUnit: norm, category: 'other' };
+}
+
+function calculateConvertedPrice(basePrice, baseQty, baseUnit, targetQty, targetUnit) {
+  const p = Number(basePrice) || 0;
+  const bQ = Number(baseQty) || 1;
+  const tQ = Number(targetQty) || 0;
+
+  const srcBase = convertQuantityToBase(bQ, baseUnit);
+  const tgtBase = convertQuantityToBase(tQ, targetUnit);
+
+  const pricePerStandard = srcBase.baseQty > 0 ? (p / srcBase.baseQty) : p;
+
+  let totalPrice = 0;
+  let isConverted = false;
+
+  if(srcBase.category === tgtBase.category && srcBase.category !== 'other') {
+    totalPrice = pricePerStandard * tgtBase.baseQty;
+    isConverted = true;
+  } else {
+    totalPrice = (p / bQ) * tQ;
+    isConverted = false;
+  }
+
+  const finalTotal = (totalPrice > 0 && totalPrice < 0.01) ? Number(totalPrice.toFixed(6)) : Number(totalPrice.toFixed(2));
+  const finalUnitPrice = tQ > 0 ? Number((finalTotal / tQ).toFixed(6)) : finalTotal;
+
+  return {
+    totalPrice: finalTotal,
+    unitPrice: finalUnitPrice,
+    isConverted: isConverted
+  };
+}
+
 
 // GET IMAGE NAME / CODE FOR ORDER ITEMS
 function getItemImageName(it, itemMediaUrl) {
@@ -1548,17 +1673,46 @@ function openImageSlider(prodId) {
 function updateSliderView() {
   if(!currentSliderImages || currentSliderImages.length === 0) return;
 
-  const mediaItem = parseMediaUrl(currentSliderImages[currentSliderIndex]);
+  const rawItem = currentSliderImages[currentSliderIndex];
+  const mediaItem = parseMediaUrl(rawItem);
   const imgEl = document.getElementById('sliderImg');
   const iframeEl = document.getElementById('sliderIframe');
   const videoEl = document.getElementById('sliderVideo');
   const counterEl = document.getElementById('sliderCounter');
   const thumbsContainer = document.getElementById('sliderThumbnails');
 
+  const prod = products.find(p => p.id === currentSliderProdId);
+  const prodPrice = prod ? prod.price : 0;
+
+  const imgPrice = (typeof rawItem === 'object' && rawItem.price !== null && rawItem.price !== undefined && rawItem.price !== '') ? Number(rawItem.price) : prodPrice;
+  const imgBaseQty = (typeof rawItem === 'object' && rawItem.baseQty !== null && rawItem.baseQty !== undefined && rawItem.baseQty !== '') ? Number(rawItem.baseQty) : 1;
+  const imgUnit = (typeof rawItem === 'object' && rawItem.unit) ? rawItem.unit : (prod && prod.unit ? prod.unit : 'পিস');
+  const imgMinQty = (typeof rawItem === 'object' && rawItem.minQty !== null && rawItem.minQty !== undefined && rawItem.minQty !== '') ? Number(rawItem.minQty) : 1;
+
   if(counterEl){
     const nameLabel = mediaItem.name ? ` | 🏷️ ${mediaItem.name}` : '';
-    counterEl.innerText = `${currentSliderIndex + 1} / ${currentSliderImages.length}${nameLabel}`;
+    const priceLabel = ` | 💰 ৳${imgPrice} / ${imgBaseQty > 1 ? imgBaseQty + ' ' : ''}${imgUnit}`;
+    counterEl.innerText = `${currentSliderIndex + 1} / ${currentSliderImages.length}${nameLabel}${priceLabel}`;
   }
+
+  populateSliderUnitOptions(imgUnit);
+
+  const targetQtyEl = document.getElementById('sliderTargetQtyInput');
+  if(targetQtyEl) {
+    targetQtyEl.value = imgMinQty;
+    targetQtyEl.min = imgMinQty;
+  }
+
+  const minNoticeEl = document.getElementById('sliderMinNotice');
+  if(minNoticeEl) {
+    if(imgMinQty > 1) {
+      minNoticeEl.innerText = `⚠️ সর্বনিম্ন অর্ডার সীমা: ${imgMinQty} ${imgUnit}`;
+    } else {
+      minNoticeEl.innerText = '';
+    }
+  }
+
+  updateSliderCalculation();
 
   if(imgEl) imgEl.style.display = 'none';
   if(iframeEl) { iframeEl.style.display = 'none'; iframeEl.src = ''; }
@@ -1600,31 +1754,138 @@ function updateSliderView() {
   }
 }
 
-// SELECT SPECIFIC IMAGE/VIDEO VARIANT FOR PURCHASING
+
+function populateSliderUnitOptions(baseUnit) {
+  const select = document.getElementById('sliderTargetUnitSelect');
+  if(!select) return;
+
+  const norm = normalizeUnitName(baseUnit);
+  const allUnits = ['পিস', 'কেজি', 'গ্রাম', 'পাউন্ড', 'ডজন', 'হালি', 'ব্যাগ', 'গজ', 'গিড়া', 'লিটার', 'মিলি লিটার'];
+  let units = [...allUnits];
+  if(baseUnit && !units.includes(baseUnit)) {
+    units.push(baseUnit);
+  }
+
+  select.innerHTML = units.map(u => `<option value="${u}" ${u === norm || u === baseUnit ? 'selected' : ''}>${u}</option>`).join('');
+}
+
+function adjustSliderQty(delta) {
+  const targetQtyEl = document.getElementById('sliderTargetQtyInput');
+  if(!targetQtyEl) return;
+  const currentVal = Number(targetQtyEl.value) || 1;
+  const rawItem = currentSliderImages ? currentSliderImages[currentSliderIndex] : null;
+  const imgMinQty = (typeof rawItem === 'object' && rawItem.minQty !== null && rawItem.minQty !== undefined && rawItem.minQty !== '') ? Number(rawItem.minQty) : 1;
+  const imgUnit = (typeof rawItem === 'object' && rawItem.unit) ? rawItem.unit : 'টি';
+
+  let newVal = currentVal + delta;
+  if(newVal < imgMinQty) {
+    showCustomAlert(`⚠️ এই পণ্যের সর্বনিম্ন সীমা ${imgMinQty} ${imgUnit}! এর চেয়ে কম নেওয়া যাবে না।`, 'সর্বনিম্ন সীমা', 'warning');
+    newVal = imgMinQty;
+  }
+  targetQtyEl.value = newVal;
+  updateSliderCalculation();
+}
+
+function updateSliderCalculation() {
+  if(!currentSliderImages || !currentSliderImages[currentSliderIndex]) return;
+  const rawItem = currentSliderImages[currentSliderIndex];
+  const prod = products.find(p => String(p.id) === String(currentSliderProdId));
+  const prodPrice = prod ? prod.price : 0;
+
+  const mediaItem = parseMediaUrl(rawItem);
+  const imgPrice = (mediaItem.price !== null && mediaItem.price !== undefined) ? mediaItem.price : prodPrice;
+  const imgBaseQty = mediaItem.baseQty || 1;
+  const imgUnit = mediaItem.unit || (prod && prod.unit ? prod.unit : 'পিস');
+  const imgMinQty = mediaItem.minQty !== undefined && mediaItem.minQty !== null ? mediaItem.minQty : 1;
+
+  const targetQtyEl = document.getElementById('sliderTargetQtyInput');
+  const targetUnitEl = document.getElementById('sliderTargetUnitSelect');
+
+  const chosenUnit = targetUnitEl ? targetUnitEl.value : imgUnit;
+  let chosenQty = targetQtyEl ? Number(targetQtyEl.value) : imgMinQty;
+
+  const result = calculateConvertedPrice(imgPrice, imgBaseQty, imgUnit, chosenQty, chosenUnit);
+
+  const resEl = document.getElementById('sliderCalcResult');
+  const expEl = document.getElementById('sliderCalcExplanation');
+
+  if(resEl) {
+    const dispVal = result.totalPrice < 0.01 && result.totalPrice > 0 
+      ? result.totalPrice.toLocaleString('bn-BD', { maximumFractionDigits: 6 })
+      : result.totalPrice.toLocaleString('bn-BD', { maximumFractionDigits: 2 });
+    resEl.innerText = `৳ ${dispVal}`;
+  }
+  if(expEl) {
+    const baseDisp = imgPrice.toLocaleString('bn-BD');
+    const calcDisp = result.totalPrice < 0.01 && result.totalPrice > 0 ? result.totalPrice.toFixed(6) : result.totalPrice;
+    expEl.innerText = `ভিত্তি: ${imgBaseQty} ${imgUnit} = ৳${baseDisp} | হিসাব: ${chosenQty} ${chosenUnit} = ৳${calcDisp}`;
+  }
+}
+
+
+// SELECT SPECIFIC IMAGE/VIDEO VARIANT FOR PURCHASING WITH UNIT CONVERSION & MIN LIMIT
 function selectCurrentSliderVariant() {
   if(!currentSliderProdId) return;
-  const prod = products.find(p => p.id === currentSliderProdId);
+  const prod = products.find(p => String(p.id) === String(currentSliderProdId));
   if(!prod) return;
 
-  const chosenMedia = currentSliderImages[currentSliderIndex];
-  const mediaObj = parseMediaUrl(chosenMedia);
-  const mediaNameStr = mediaObj.name ? ` (${mediaObj.name})` : '';
+  const rawItem = currentSliderImages[currentSliderIndex];
+  const mediaObj = parseMediaUrl(rawItem);
   
-  let cartItem = selectedCart.find(item => item.id === currentSliderProdId && item.selectedVariant === chosenMedia);
+  const imgPrice = (mediaObj.price !== null && mediaObj.price !== undefined) ? mediaObj.price : prod.price;
+  const imgBaseQty = mediaObj.baseQty || 1;
+  const imgUnit = mediaObj.unit || (prod.unit || 'পিস');
+  const imgMinQty = mediaObj.minQty !== undefined && mediaObj.minQty !== null ? mediaObj.minQty : 1;
+
+  const targetUnitEl = document.getElementById('sliderTargetUnitSelect');
+  const targetQtyEl = document.getElementById('sliderTargetQtyInput');
+  
+  const chosenUnit = targetUnitEl ? targetUnitEl.value : imgUnit;
+  let chosenQty = targetQtyEl ? Number(targetQtyEl.value) : imgMinQty;
+
+  if(chosenQty < imgMinQty) {
+    showCustomAlert(`⚠️ এই ছবির পণ্যের জন্য সর্বনিম্ন অর্ডারের সীমা ${imgMinQty} ${imgUnit}। এর চেয়ে কম পরিমাণ নেওয়া যাবে না।`, 'সর্বনিম্ন অর্ডারের সীমা', 'warning');
+    chosenQty = imgMinQty;
+    if(targetQtyEl) targetQtyEl.value = imgMinQty;
+    updateSliderCalculation();
+    return;
+  }
+
+  const calcResult = calculateConvertedPrice(imgPrice, imgBaseQty, imgUnit, chosenQty, chosenUnit);
+  const finalUnitPrice = calcResult.totalPrice / chosenQty;
+
+  const mediaNameStr = mediaObj.name ? ` (${mediaObj.name})` : '';
+  const unitLabelStr = chosenUnit ? ` [${chosenQty} ${chosenUnit}]` : '';
+
+  const variantKey = `${prod.id}_${mediaObj.url}_${chosenUnit}`;
+  let cartItem = selectedCart.find(item => item.cartKey === variantKey || (String(item.id) === String(prod.id) && item.selectedVariant === mediaObj.url && item.unit === chosenUnit));
 
   if(!cartItem) {
     cartItem = {
       ...prod,
-      cartKey: prod.id + '_' + Date.now() + '_' + Math.floor(Math.random()*1000),
-      qty: 1,
-      selectedVariant: chosenMedia,
-      selectedImage: chosenMedia
+      cartKey: variantKey,
+      id: prod.id,
+      name: prod.name,
+      variantName: mediaObj.name || '',
+      price: finalUnitPrice,
+      calculatedTotal: calcResult.totalPrice,
+      qty: chosenQty,
+      baseQty: imgBaseQty,
+      unit: chosenUnit,
+      baseUnit: imgUnit,
+      minQty: imgMinQty,
+      selectedVariant: mediaObj.url,
+      selectedImage: mediaObj.url
     };
     selectedCart.push(cartItem);
-    showCustomAlert(`প্রোডাক্ট '${prod.name}'${mediaNameStr}-এর এই নির্দিষ্ট ছবি/ডিজাইনটি আপনার চয়েজে যোগ করতে ok or enter press করুন এবং back button press করে 🔹চেকআউট🔸 করে আপনার order টি complete  করুন। !`, 'ছবি নির্বাচন সম্পন্ন', 'success');
+    showCustomAlert(`🎉 '${prod.name}'${mediaNameStr}${unitLabelStr} - সর্বমোট ৳${calcResult.totalPrice} আপনার চয়েজে যোগ হয়েছে! চেক আউট করতে কার্ট বারে ক্লিক করুন।`, 'চয়েজে যোগ সম্পন্ন', 'success');
   } else {
-    cartItem.qty = (cartItem.qty || 1) + 1;
-    showCustomAlert(`প্রোডাক্ট '${prod.name}'${mediaNameStr}-এর এই নির্দিষ্ট ছবি/ডিজাইনটির পরিমাণ বাড়ানো হয়েছে (মোট: ${cartItem.qty} টি)।`, 'পরিমাণ বৃদ্ধি', 'info');
+    const newQty = cartItem.qty + chosenQty;
+    cartItem.qty = newQty;
+    const newCalc = calculateConvertedPrice(imgPrice, imgBaseQty, imgUnit, newQty, chosenUnit);
+    cartItem.calculatedTotal = newCalc.totalPrice;
+    cartItem.price = newCalc.totalPrice / newQty;
+    showCustomAlert(`'${prod.name}'${mediaNameStr}${unitLabelStr}-এর পরিমাণ বাড়ানো হয়েছে (মোট: ${newQty} ${chosenUnit}, সর্বমোট ৳${newCalc.totalPrice})।`, 'পরিমাণ বৃদ্ধি', 'info');
   }
 
   updateCartBar();
@@ -2390,7 +2651,31 @@ function toggleSelectProduct(id) {
     } else {
       chosenMedia = (prod.images && prod.images.length > 0) ? prod.images[0] : null;
     }
-    selectedCart.push({ ...prod, qty: 1, selectedVariant: chosenMedia, selectedImage: chosenMedia });
+
+    const mediaObj = parseMediaUrl(chosenMedia);
+    const imgPrice = (mediaObj.price !== null && mediaObj.price !== undefined) ? mediaObj.price : prod.price;
+    const imgBaseQty = mediaObj.baseQty || 1;
+    const imgUnit = mediaObj.unit || (prod.unit || 'পিস');
+    const imgMinQty = mediaObj.minQty || 1;
+
+    const calcResult = calculateConvertedPrice(imgPrice, imgBaseQty, imgUnit, imgMinQty, imgUnit);
+
+    selectedCart.push({
+      ...prod,
+      cartKey: prod.id + '_' + Date.now(),
+      id: prod.id,
+      name: prod.name,
+      variantName: mediaObj.name || '',
+      price: calcResult.totalPrice / imgMinQty,
+      calculatedTotal: calcResult.totalPrice,
+      qty: imgMinQty,
+      baseQty: imgBaseQty,
+      unit: imgUnit,
+      baseUnit: imgUnit,
+      minQty: imgMinQty,
+      selectedVariant: mediaObj.url,
+      selectedImage: mediaObj.url
+    });
   }
 
   updateCartBar();
@@ -2587,6 +2872,15 @@ async function submitOrder(e){
   if(!selectedCart || selectedCart.length === 0){
     showCustomAlert('আপনার চয়েজ কার্টটি খালি! অন্তত একটি পণ্য সিলেক্ট করুন।', 'কার্ট খালি', 'warning');
     return;
+  }
+
+  for(const item of selectedCart) {
+    const minQ = item.minQty || 1;
+    const uStr = item.unit || 'টি';
+    if(item.qty < minQ) {
+      showCustomAlert(`⚠️ '${item.name}'-এর সিলেক্টকৃত পরিমাণ (${item.qty} ${uStr}) সর্বনিম্ন অর্ডারের সীমা (${minQ} ${uStr}) পূরণ করে না।`, 'সর্বনিম্ন সীমার কম', 'warning');
+      return;
+    }
   }
 
   const submitBtn = e.target.querySelector('button[type="submit"]') || document.getElementById('btnSubmitOrder');
@@ -2927,35 +3221,109 @@ let adminImageItems = []; // Array of objects: [{ url: '...', name: '...' }]
 function renderAdminImagePreviewList(){
   const box = document.getElementById('adminImagePreviewList');
   if(!box) return;
-  if(adminImageItems.length === 0){
+  if(!adminImageItems || adminImageItems.length === 0){
     box.innerHTML = '<p style="color:var(--muted);font-size:12px;margin:4px 0;text-align:center;">এখনো কোনো ছবি যুক্ত করা হয়নি।</p>';
     return;
   }
 
-  box.innerHTML = adminImageItems.map((item, idx) => {
+  const prodPriceVal = document.getElementById('pprice') ? document.getElementById('pprice').value : '';
+  const prodCostVal = document.getElementById('pcost') ? document.getElementById('pcost').value : '';
+
+  let headerHtml = `
+    <div style="display:flex;justify-space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #333;">
+      <span style="font-size:12px;color:var(--gold);font-weight:bold;"><i class="fa-solid fa-images"></i> যুক্তকৃত ছবিসমূহ (${adminImageItems.length} টি):</span>
+      <button type="button" onclick="applyCommonPriceToAllImages()" class="btn-secondary" style="width:auto;padding:4px 10px;font-size:11px;margin:0;" title="সকল ছবি থেকে নিজস্ব দাম সরিয়ে পণ্যের কমন দাম সেট করুন">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> ⚡ সকল ছবিতে কমন দাম কার্যকর করুন
+      </button>
+    </div>
+  `;
+
+  box.innerHTML = headerHtml + adminImageItems.map((item, idx) => {
     const media = parseMediaUrl(item.url);
     const thumbHtml = media.type === 'image'
-      ? `<img src="${media.url}" style="width:45px;height:45px;object-fit:cover;border-radius:6px;border:1px solid var(--gold);flex-shrink:0;">`
-      : `<div style="width:45px;height:45px;background:#000;border-radius:6px;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);flex-shrink:0;"><i class="fa-solid fa-film"></i></div>`;
+      ? `<img src="${media.url}" style="width:50px;height:50px;object-fit:cover;border-radius:6px;border:1px solid var(--gold);flex-shrink:0;">`
+      : `<div style="width:50px;height:50px;background:#000;border-radius:6px;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);flex-shrink:0;"><i class="fa-solid fa-film"></i></div>`;
+
+    const itemPrice = (item.price !== undefined && item.price !== null && item.price !== '') ? item.price : '';
+    const itemCost = (item.costPrice !== undefined && item.costPrice !== null && item.costPrice !== '') ? item.costPrice : '';
+    const itemBaseQty = (item.baseQty !== undefined && item.baseQty !== null && item.baseQty !== '') ? item.baseQty : 1;
+    const itemUnit = item.unit || 'পিস';
+    const itemMinQty = (item.minQty !== undefined && item.minQty !== null && item.minQty !== '') ? item.minQty : 1;
 
     return `
-      <div style="display:flex;align-items:center;gap:10px;background:#1e1e28;padding:8px 10px;border-radius:8px;border:1px solid #2e2e3a;">
-        ${thumbHtml}
-        <div style="flex:1;">
-          <input type="text" placeholder="ছবির অপショナル নাম/ক্যাপশন (যেমন: লাল কালার, ফ্রন্ট ভিউ)" value="${item.name || ''}" oninput="updateAdminImageName(${idx}, this.value)" style="width:100%;padding:7px 10px;margin:0;font-size:13px;background:#121218;color:var(--text);border:1px solid #333;border-radius:6px;">
+      <div style="background:#1e1e28;padding:12px;border-radius:10px;border:1px solid #2e2e3a;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          ${thumbHtml}
+          <div style="flex:1;">
+            <label style="font-size:11px;color:var(--gold);display:block;margin-bottom:2px;font-weight:bold;">ছবি #${idx + 1} - অপショナル নাম / ক্যাপশন:</label>
+            <input type="text" placeholder="যেমন: ১ কেজির প্যাকেট / লাল কালার / ফ্রন্ট ভিউ" value="${item.name || ''}" oninput="updateAdminImageField(${idx}, 'name', this.value)" style="width:100%;padding:7px 10px;margin:0;font-size:13px;background:#121218;color:var(--text);border:1px solid #333;border-radius:6px;">
+          </div>
+          <button type="button" class="btn-danger" onclick="removeAdminImageItem(${idx})" style="width:auto;padding:8px 12px;margin:0;font-size:12px;" title="ছবি মুছে ফেলুন">
+            <i class="fa-solid fa-trash"></i>
+          </button>
         </div>
-        <button type="button" class="btn-danger" onclick="removeAdminImageItem(${idx})" style="width:auto;padding:6px 12px;margin:0;font-size:12px;" title="ছবি মুছে ফেলুন">
-          <i class="fa-solid fa-trash"></i>
-        </button>
+        
+        <div style="display:flex;gap:8px;flex-wrap:wrap;background:#14141c;padding:10px;border-radius:8px;border:1px solid #282836;">
+          <div style="flex:1;min-width:120px;">
+            <label style="font-size:11px;color:var(--gold);display:block;font-weight:bold;">ছবির নিজস্ব দাম (৳):</label>
+            <input type="number" step="any" placeholder="কমন দাম (${prodPriceVal || '2800'})" value="${itemPrice}" oninput="updateAdminImageField(${idx}, 'price', this.value)" style="width:100%;padding:6px;margin:2px 0 0 0;font-size:12px;background:#0d0d12;color:var(--gold);border:1px solid var(--gold);border-radius:6px;font-weight:bold;">
+          </div>
+          
+          <div style="flex:1;min-width:110px;">
+            <label style="font-size:11px;color:var(--muted);display:block;">ক্রয়মূল্য (Cost ৳):</label>
+            <input type="number" step="any" placeholder="কমন ক্রয়মূল্য (${prodCostVal || '0'})" value="${itemCost}" oninput="updateAdminImageField(${idx}, 'costPrice', this.value)" style="width:100%;padding:6px;margin:2px 0 0 0;font-size:12px;background:#0d0d12;color:var(--text);border:1px solid #333;border-radius:6px;">
+          </div>
+
+          <div style="flex:1;min-width:90px;">
+            <label style="font-size:11px;color:var(--muted);display:block;">একক পরিমাণ:</label>
+            <input type="number" step="any" placeholder="1" value="${itemBaseQty}" oninput="updateAdminImageField(${idx}, 'baseQty', this.value)" style="width:100%;padding:6px;margin:2px 0 0 0;font-size:12px;background:#0d0d12;color:var(--text);border:1px solid #333;border-radius:6px;">
+          </div>
+
+          <div style="flex:1;min-width:110px;">
+            <label style="font-size:11px;color:var(--gold);display:block;font-weight:bold;">একক (Unit):</label>
+            <select onchange="updateAdminImageField(${idx}, 'unit', this.value)" style="width:100%;padding:6px;margin:2px 0 0 0;font-size:12px;background:#0d0d12;color:var(--gold);border:1px solid var(--gold);border-radius:6px;font-weight:bold;">
+              <option value="পিস" ${itemUnit === 'পিস' ? 'selected' : ''}>পিস (Pcs)</option>
+              <option value="কেজি" ${itemUnit === 'কেজি' ? 'selected' : ''}>কেজি (KG)</option>
+              <option value="গ্রাম" ${itemUnit === 'গ্রাম' ? 'selected' : ''}>গ্রাম (Gram)</option>
+              <option value="পাউন্ড" ${itemUnit === 'পাউন্ড' ? 'selected' : ''}>পাউন্ড (Pound)</option>
+              <option value="ডজন" ${itemUnit === 'ডজন' ? 'selected' : ''}>ডজন (Dozen)</option>
+              <option value="হালি" ${itemUnit === 'হালি' ? 'selected' : ''}>হালি (Hali)</option>
+              <option value="ব্যাগ" ${itemUnit === 'ব্যাগ' ? 'selected' : ''}>ব্যাগ (Bag)</option>
+              <option value="গজ" ${itemUnit === 'গজ' ? 'selected' : ''}>গজ (Gaj)</option>
+              <option value="গিড়া" ${itemUnit === 'গিড়া' ? 'selected' : ''}>গিড়া (Gira)</option>
+              <option value="লিটার" ${itemUnit === 'লিটার' ? 'selected' : ''}>লিটার (Liter)</option>
+              <option value="মিলি লিটার" ${itemUnit === 'মিলি লিটার' ? 'selected' : ''}>মিলি লিটার (ML)</option>
+            </select>
+          </div>
+
+          <div style="flex:1;min-width:110px;">
+            <label style="font-size:11px;color:var(--warning);display:block;font-weight:bold;">সর্বনিম্ন সীমা (Min):</label>
+            <input type="number" step="any" min="0" placeholder="0.00001" value="${itemMinQty}" oninput="updateAdminImageField(${idx}, 'minQty', this.value)" style="width:100%;padding:6px;margin:2px 0 0 0;font-size:12px;background:#0d0d12;color:var(--warning);border:1px solid var(--warning);border-radius:6px;font-weight:bold;">
+          </div>
+        </div>
       </div>
     `;
   }).join('');
 }
 
-function updateAdminImageName(idx, value){
-  if(adminImageItems[idx]){
-    adminImageItems[idx].name = value;
+function updateAdminImageField(idx, field, value){
+  if(!adminImageItems[idx]) return;
+  if(field === 'price' || field === 'costPrice' || field === 'baseQty' || field === 'minQty'){
+    adminImageItems[idx][field] = (value === '' || value === null) ? null : Number(value);
+  } else {
+    adminImageItems[idx][field] = value;
   }
+}
+
+function updateAdminImageName(idx, value){
+  if(adminImageItems[idx]) adminImageItems[idx].name = value;
+}
+
+function applyCommonPriceToAllImages(){
+  if(!adminImageItems || !adminImageItems.length) return;
+  adminImageItems.forEach(item => { item.price = null; });
+  renderAdminImagePreviewList();
+  showCustomAlert('সকল ছবি থেকে নিজস্ব অপশনাল দাম সরিয়ে পণ্যের কমন বিক্রমূল্য সক্রিয় করা হয়েছে।', 'কমন দাম সেট', 'info');
 }
 
 function removeAdminImageItem(idx){
@@ -3032,40 +3400,37 @@ async function saveProduct(e){
   const remainingUrls = document.getElementById('pimgUrls') ? document.getElementById('pimgUrls').value.trim() : '';
   if(remainingUrls){
     remainingUrls.split(',').map(u => u.trim()).filter(Boolean).forEach(u => {
-      adminImageItems.push({ url: u, name: '' });
+      adminImageItems.push({ url: u, name: '', price: null, costPrice: null, baseQty: 1, unit: 'পিস', minQty: 1 });
     });
     if(document.getElementById('pimgUrls')) document.getElementById('pimgUrls').value = '';
   }
 
   if(adminImageItems.length === 0){
-    adminImageItems = [{ url: "https://via.placeholder.com/300?text=" + encodeURIComponent(name), name: '' }];
+    adminImageItems = [{ url: "https://via.placeholder.com/300?text=" + encodeURIComponent(name), name: '', price: null, costPrice: null, baseQty: 1, unit: 'পিস', minQty: 1 }];
   }
 
   let finalImages = [];
-  if(supabaseClient && cloudReady){
-    for(const item of adminImageItems){
-      if(typeof item.url === 'string' && item.url.startsWith('data:image')){
-        try {
-          const uploadedUrls = await uploadProductImages([item.url]);
-          if(uploadedUrls && uploadedUrls.length > 0){
-            finalImages.push({ url: uploadedUrls[0], name: item.name || '' });
-          } else {
-            finalImages.push({ url: item.url, name: item.name || '' });
-          }
-        } catch(err){
-          finalImages.push({ url: item.url, name: item.name || '' });
+  for(const item of adminImageItems){
+    const itemObj = (typeof item === 'object' && item !== null) ? item : { url: String(item), name: '', price: null, costPrice: null, baseQty: 1, unit: 'পিস', minQty: 1 };
+    if(supabaseClient && cloudReady && typeof itemObj.url === 'string' && itemObj.url.startsWith('data:image')){
+      try {
+        const uploadedUrls = await uploadProductImages([itemObj.url]);
+        if(uploadedUrls && uploadedUrls.length > 0){
+          finalImages.push({ ...itemObj, url: uploadedUrls[0] });
+        } else {
+          finalImages.push(itemObj);
         }
-      } else {
-        finalImages.push({ url: item.url || item, name: item.name || '' });
+      } catch(err){
+        finalImages.push(itemObj);
       }
+    } else {
+      finalImages.push(itemObj);
     }
-  } else {
-    finalImages = adminImageItems.map(item => ({ url: item.url || item, name: item.name || '' }));
   }
 
   if(id){
     // EDIT
-    const prod = products.find(p => p.id == id);
+    const prod = products.find(p => String(p.id) === String(id));
     if(prod){
       prod.name = name;
       prod.costPrice = costPrice;
@@ -3111,7 +3476,7 @@ function resetProductForm(){
 }
 
 function editProduct(id){
-  const p = products.find(item => item.id === id);
+  const p = products.find(item => String(item.id) === String(id));
   if(!p) return;
   document.getElementById('editProductId').value = p.id;
   document.getElementById('pname').value = p.name;
@@ -3138,9 +3503,17 @@ function editProduct(id){
   document.getElementById('pexpiry').value = p.expiry || '';
   adminImageItems = (p.images || []).map(img => {
     if(typeof img === 'object' && img !== null){
-      return { url: img.url || '', name: img.name || '' };
+      return {
+        url: img.url || '',
+        name: img.name || '',
+        price: (img.price !== undefined && img.price !== null) ? img.price : null,
+        costPrice: (img.costPrice !== undefined && img.costPrice !== null) ? img.costPrice : null,
+        baseQty: (img.baseQty !== undefined && img.baseQty !== null) ? img.baseQty : 1,
+        unit: img.unit || 'পিস',
+        minQty: (img.minQty !== undefined && img.minQty !== null) ? img.minQty : 1
+      };
     } else {
-      return { url: String(img), name: '' };
+      return { url: String(img), name: '', price: null, costPrice: null, baseQty: 1, unit: 'পিস', minQty: 1 };
     }
   });
   renderAdminImagePreviewList();
@@ -4034,4 +4407,4 @@ syncNavigationUI();
   </div>
 </div>
 </body>
- </html>
+          </html>
