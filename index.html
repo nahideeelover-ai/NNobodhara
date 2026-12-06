@@ -782,6 +782,22 @@ button:hover{
       <label>বিশেষ মন্তব্য / নোট (Optional):</label>
       <textarea id="cComment" rows="2" placeholder="অন্যান্য নির্দেশনা থাকলে লিখুন..."></textarea>
 
+      <!-- PAYMENT METHOD SELECTION (DARAZ STYLE GATEWAY INTEGRATION) -->
+      <div style="margin-top:14px;background:#181824;padding:12px 14px;border-radius:10px;border:1px solid var(--border);">
+        <label style="font-weight:bold;color:var(--gold);display:block;margin-bottom:6px;">
+          <i class="fa-solid fa-credit-card"></i> পেমেন্ট মেথড নির্বাচন করুন (বাধ্যতামূলক):
+        </label>
+        <select id="cPaymentMethod" onchange="updatePaymentMethodNotice()" style="width:100%;padding:10px;font-size:14px;background:#101016;color:var(--gold);border:1px solid var(--gold);border-radius:8px;font-weight:bold;outline:none;">
+          <option value="বিকাশ পেমেন্ট (bKash)">⭕ বিকাশ পেমেন্ট (bKash Gateway)</option>
+          <option value="নগদ পেমেন্ট (Nagad)">⭕ নগদ পেমেন্ট (Nagad Gateway)</option>
+          <option value="dbbl পেমেন্ট (DBBL/Rocket)">⭕ dbbl / রকেট পেমেন্ট (Rocket Gateway)</option>
+          <option value="যেকোনো ব্যাংকিং সিস্টেমে পেমেন্ট">⭕ যেকোনো ব্যাংকিং সিস্টেম (Bank Gateway)</option>
+          <option value="Cash on Delivery" selected>⭕ Cash on Delivery (ক্যাশ অন ডেলিভারি)</option>
+        </select>
+        
+        <div id="paymentInstructionBox" style="margin-top:10px;"></div>
+      </div>
+
       <div id="orderTotalDisplay" style="font-size:18px;font-weight:bold;color:var(--gold);margin:15px 0;text-align:right;"></div>
 
       <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap;">
@@ -795,6 +811,83 @@ button:hover{
 
       
     </form>
+  </div>
+</div>
+
+<!-- DARAZ STYLE OFFICIAL PAYMENT GATEWAY MODAL -->
+<div class="modal" id="officialPaymentModal" style="z-index:1090;">
+  <div class="modal-content" id="officialGatewayCard" style="max-width:440px;padding:0;overflow:hidden;border-radius:16px;border:1px solid #e2136e;background:#101014;box-shadow:0 12px 35px rgba(0,0,0,0.85);margin:20px auto;">
+    
+    <!-- GATEWAY HEADER (BRAND COLORED) -->
+    <div id="gatewayHeader" style="background:#e2136e;padding:16px 20px;color:#fff;position:relative;transition:all 0.3s ease;">
+      <span class="close-modal" onclick="closeOfficialPaymentModal()" style="position:absolute;right:15px;top:12px;color:#fff;font-size:26px;cursor:pointer;opacity:0.9;">&times;</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img id="gatewayMerchantLogo" src="1000088938.png" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'40\' height=\'40\' viewBox=\'0 0 24 24\' fill=\'%23d4af37\'><circle cx=\'12\' cy=\'12\' r=\'10\'/></svg>'" style="width:38px;height:38px;object-fit:contain;border-radius:8px;background:#fff;padding:2px;box-shadow:0 2px 6px rgba(0,0,0,0.3);">
+          <div>
+            <div id="gatewayMerchantTitle" style="font-weight:bold;font-size:15px;line-height:1.2;letter-spacing:0.5px;">Daraz Merchant Store</div>
+            <small id="gatewayShopSub" style="opacity:0.9;font-size:11px;">নবধারা অনলাইন শপ</small>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;opacity:0.9;">সর্বমোট প্রদেয় মূল্য:</div>
+          <div id="gatewayHeaderAmount" style="font-size:18px;font-weight:bold;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.4);">৳ 0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GATEWAY BODY -->
+    <div style="padding:22px 24px;">
+      
+      <div id="gatewayBrandTitle" style="text-align:center;font-size:16px;font-weight:bold;color:var(--gold);margin-bottom:14px;">
+        Your bKash Account Number
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:5px;font-weight:600;">Account Number (e.g 01XXXXXXXXX):</label>
+        <input id="gatewayCustomerPhone" type="tel" placeholder="e.g 01XXXXXXXXX" style="width:100%;padding:12px;font-size:16px;font-weight:bold;text-align:center;letter-spacing:1px;background:#181822;color:#fff;border:1px solid var(--gold);border-radius:8px;outline:none;">
+      </div>
+
+      <!-- DYNAMIC RESELLER DETAILS BADGE -->
+      <div style="background:#181824;padding:12px 14px;border-radius:10px;border:1px solid #2d2d3d;margin-bottom:16px;font-size:13px;line-height:1.6;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="color:var(--muted);">রিসেলার / মার্চেন্ট নম্বর:</span>
+          <strong id="gatewayResellerNumber" style="color:var(--gold);">017XXXXXXXX</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="color:var(--muted);">লেনদেনের ধরণ:</span>
+          <strong id="gatewayTxType" style="color:var(--info);">সেন্ড মানি (Send Money)</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--muted);">পণ্যের প্রদেয় মোট টাকা:</span>
+          <strong id="gatewayOrderTotal" style="color:var(--success);">৳ 0.00</strong>
+        </div>
+      </div>
+
+      <!-- TERMS AND CONDITIONS CHECKBOX -->
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:22px;font-size:12px;color:var(--muted);line-height:1.4;">
+        <input type="checkbox" id="gatewayTermsAgree" checked style="width:16px;height:16px;margin-top:2px;cursor:pointer;">
+        <label for="gatewayTermsAgree" style="cursor:pointer;">Confirm and proceed, terms & conditions (শর্তাবলীতে সম্মত আছি)</label>
+      </div>
+
+      <!-- ACTION BUTTONS: CANCEL / CONFIRM -->
+      <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:12px;">
+        <button type="button" onclick="closeOfficialPaymentModal()" style="background:#2a2a36;color:#fff;padding:12px;font-size:14px;border-radius:8px;border:1px solid #444;cursor:pointer;font-weight:bold;transition:0.2s;">
+          Cancel (বাতিল)
+        </button>
+        <button type="button" id="btnGatewayConfirm" onclick="confirmGatewayPayment()" style="background:#e2136e;color:#fff;padding:12px;font-size:14px;border-radius:8px;border:none;cursor:pointer;font-weight:bold;box-shadow:0 4px 14px rgba(226,19,110,0.4);transition:0.2s;">
+          Confirm (কনফার্ম)
+        </button>
+      </div>
+
+    </div>
+
+    <!-- GATEWAY FOOTER -->
+    <div style="background:#0a0a0e;padding:12px 18px;border-top:1px solid #222;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);">
+      <span><i class="fa-solid fa-headset"></i> Helpline: <strong id="gatewayHelpline" style="color:#fff;">16247</strong></span>
+      <span id="gatewayCopyright" style="font-size:11px;">© 2026 bKash, All Rights Reserved</span>
+    </div>
+
   </div>
 </div>
 
@@ -1088,6 +1181,57 @@ button:hover{
           </div>
           <button onclick="saveProfitLabels()" class="btn-success" style="margin-top:15px;">
             <i class="fa-solid fa-floppy-disk"></i> লেবেলসমূহ সেভ করুন
+          </button>
+        </div>
+
+        <h4 style="color:var(--gold);"><i class="fa-solid fa-credit-card"></i> পেমেন্ট মেথড, রিসেলার নম্বর ও লেনদেন কাস্টমাইজেশন</h4>
+        <div style="background:#1e1e26;padding:20px;border-radius:10px;border:1px solid var(--border);margin-bottom:25px;">
+          <p style="font-size:13px;color:var(--muted);margin-top:0;">কাস্টমারদের দারাজ স্টাইল পেমেন্ট গেটওয়েতে যে রিসেলার নম্বর এবং লেনদেনের ধরন (সেন্ড মানি বা পেমেন্ট) দেখানো হবে তা এখান থেকে কাস্টমাইজ করুন।</p>
+          
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:15px;margin-bottom:15px;">
+            <div style="background:#14141d;padding:12px;border-radius:8px;border:1px solid #282836;">
+              <label style="font-size:13px;color:var(--gold);font-weight:bold;">⭕ বিকাশ রিসেলার নম্বর:</label>
+              <input id="payBkashInput" placeholder="যেমন: 017XXXXXXXX">
+              <label style="font-size:12px;color:var(--muted);margin-top:6px;display:block;">লেনদেনের ধরণ:</label>
+              <select id="payBkashTypeSelect" style="padding:6px;font-size:13px;">
+                <option value="Send Money">সেন্ড মানি (Send Money)</option>
+                <option value="Make Payment">মেক পেমেন্ট (Make Payment)</option>
+              </select>
+            </div>
+
+            <div style="background:#14141d;padding:12px;border-radius:8px;border:1px solid #282836;">
+              <label style="font-size:13px;color:var(--gold);font-weight:bold;">⭕ নগদ রিসেলার নম্বর:</label>
+              <input id="payNagadInput" placeholder="যেমন: 017XXXXXXXX">
+              <label style="font-size:12px;color:var(--muted);margin-top:6px;display:block;">লেনদেনের ধরণ:</label>
+              <select id="payNagadTypeSelect" style="padding:6px;font-size:13px;">
+                <option value="Send Money">সেন্ড মানি (Send Money)</option>
+                <option value="Make Payment">মেক পেমেন্ট (Make Payment)</option>
+              </select>
+            </div>
+
+            <div style="background:#14141d;padding:12px;border-radius:8px;border:1px solid #282836;">
+              <label style="font-size:13px;color:var(--gold);font-weight:bold;">⭕ DBBL / রকেট রিসেলার নম্বর:</label>
+              <input id="payDbblInput" placeholder="যেমন: 017XXXXXXXX">
+              <label style="font-size:12px;color:var(--muted);margin-top:6px;display:block;">লেনদেনের ধরণ:</label>
+              <select id="payDbblTypeSelect" style="padding:6px;font-size:13px;">
+                <option value="Send Money">সেন্ড মানি (Send Money)</option>
+                <option value="Make Payment">মেক পেমেন্ট (Make Payment)</option>
+              </select>
+            </div>
+
+            <div style="background:#14141d;padding:12px;border-radius:8px;border:1px solid #282836;">
+              <label style="font-size:13px;color:var(--gold);font-weight:bold;">⭕ ব্যাংক রিসেলার নম্বর / একাউন্ট:</label>
+              <input id="payBankInput" placeholder="যেমন: Online Bank Account / NexusPay">
+              <label style="font-size:12px;color:var(--muted);margin-top:6px;display:block;">লেনদেনের ধরণ:</label>
+              <select id="payBankTypeSelect" style="padding:6px;font-size:13px;">
+                <option value="Make Payment">মেক পেমেন্ট (Make Payment)</option>
+                <option value="Send Money">সেন্ড মানি (Send Money)</option>
+              </select>
+            </div>
+          </div>
+
+          <button onclick="savePaymentSettings()" class="btn-success" style="width:auto;padding:10px 24px;">
+            <i class="fa-solid fa-floppy-disk"></i> পেমেন্ট কাস্টমাইজেশন সেভ করুন
           </button>
         </div>
 
@@ -1975,7 +2119,7 @@ function populateThemeFieldsInAdmin() {
 // GLOBAL NAVIGATION HISTORY + SINGLE ACTIVE PAGE SCROLL
 let navHistoryStack = [];
 
-const SHOP_MODAL_IDS = ['checkoutModal', 'imgSliderModal', 'customerOrdersModal', 'adminModal', 'customerLoginModal'];
+const SHOP_MODAL_IDS = ['checkoutModal', 'imgSliderModal', 'customerOrdersModal', 'adminModal', 'customerLoginModal', 'officialPaymentModal'];
 
 function getCurrentState() {
   const visible = id => {
@@ -1983,6 +2127,7 @@ function getCurrentState() {
     return !!el && getComputedStyle(el).display !== 'none';
   };
 
+  if(visible('officialPaymentModal')) return { type: 'OFFICIAL_PAYMENT' };
   if(visible('imgSliderModal')) return { type: 'IMAGE_SLIDER' };
   if(visible('checkoutModal')) return { type: 'CHECKOUT' };
   if(visible('customerOrdersModal')) return { type: 'CUSTOMER_ORDERS' };
@@ -2015,8 +2160,8 @@ function syncNavigationUI() {
   const btn = document.getElementById('globalFloatingBackButton');
   if(!btn) return;
   const current = getCurrentState();
-  const isOverlayPage = ['IMAGE_SLIDER', 'CHECKOUT', 'CUSTOMER_ORDERS', 'ADMIN_AUTH', 'ADMIN_PANEL'].includes(current.type);
-  const hasOwnBackButton = ['IMAGE_SLIDER', 'CHECKOUT'].includes(current.type);
+  const isOverlayPage = ['IMAGE_SLIDER', 'CHECKOUT', 'CUSTOMER_ORDERS', 'ADMIN_AUTH', 'ADMIN_PANEL', 'OFFICIAL_PAYMENT'].includes(current.type);
+  const hasOwnBackButton = ['IMAGE_SLIDER', 'CHECKOUT', 'OFFICIAL_PAYMENT'].includes(current.type);
   const shouldShow = anyModalOpen && isOverlayPage && !hasOwnBackButton && navHistoryStack.length > 0;
   btn.classList.toggle('hidden', !shouldShow);
   btn.style.display = shouldShow ? 'flex' : 'none';
@@ -2142,6 +2287,18 @@ function dismissModalAndRestore(modalId) {
 let defaultCategories = ["ইলেকট্রনিক্স (Electronics)", "গ্যাজেট (Gadgets)", "ফ্যাশন (Fashion)", "হোম ও লাইফস্টাইল (Home & Lifestyle)", "বিউটি ও কেয়ার (Beauty & Care)"];
 let customCategories = JSON.parse(localStorage.getItem('customCategories') || '[]');
 
+let paymentSettings = JSON.parse(localStorage.getItem('paymentSettings') || JSON.stringify({
+  bkash: "017XXXXXXXX",
+  bkashType: "Send Money",
+  nagad: "017XXXXXXXX",
+  nagadType: "Send Money",
+  dbbl: "017XXXXXXXX",
+  dbblType: "Send Money",
+  bank: "Online Banking / NexusPay",
+  bankType: "Make Payment",
+  cod: "ক্যাশ অন ডেলিভারি (পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন)"
+}));
+
 let deliverySettings = JSON.parse(localStorage.getItem('deliverySettings') || JSON.stringify({
   insideLabel: "ঢাকার ভেতরে ডেলিভারি চার্জ",
   insideCharge: 80,
@@ -2226,6 +2383,8 @@ if(products.length === 0){
 
 // AUTO RESTORE LOGGED IN USER IF ANY
 window.onload = function(){
+  populatePaymentFieldsInAdmin();
+  updatePaymentMethodNotice();
   applyThemeSettings(shopThemeSettings);
   populateCountryPermissionDropdown();
   populateThemeFieldsInAdmin();
@@ -2483,6 +2642,287 @@ function toggleCustomCategoryInput(){
 }
 
 // POPULATE DELIVERY OPTIONS FROM ADMIN SETTINGS
+
+// PAYMENT GATEWAY & DARAZ STYLE SHEET LOGIC
+function calculateGrandTotalAmount() {
+  let subtotal = 0;
+  if(selectedCart && selectedCart.length > 0) {
+    selectedCart.forEach(item => subtotal += Number(item.price || 0) * (item.qty || 1));
+  }
+  const deliveryAreaEl = document.getElementById('cDeliveryArea');
+  const deliveryCharge = deliveryAreaEl ? Number(deliveryAreaEl.value || 80) : 80;
+  return subtotal + deliveryCharge;
+}
+
+function updatePaymentMethodNotice() {
+  const sel = document.getElementById('cPaymentMethod');
+  const method = sel ? sel.value : 'Cash on Delivery';
+  const box = document.getElementById('paymentInstructionBox');
+  if(!box) return;
+
+  const total = calculateGrandTotalAmount();
+
+  if(method.includes('bKash') || method.includes('বিকাশ')) {
+    box.innerHTML = `
+      <div style="background:#1a1018;border:1px solid #e2136e;padding:12px;border-radius:10px;text-align:center;">
+        <div style="color:#e2136e;font-weight:bold;font-size:14px;margin-bottom:4px;">
+          <i class="fa-solid fa-bolt"></i> দারাজ অফিশিয়াল বিকাশ পেমেন্ট গেটওয়ে
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          রিসেলার নম্বর: <strong style="color:var(--gold);">${paymentSettings.bkash || '017XXXXXXXX'}</strong> (${paymentSettings.bkashType || 'Send Money'}) | প্রদেয় মোট টাকা: <strong style="color:var(--success);">৳${total}</strong>
+        </div>
+        <button type="button" onclick="openOfficialPaymentModal('bkash')" style="background:#e2136e;color:#fff;padding:10px 20px;font-size:14px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;width:100%;box-shadow:0 4px 12px rgba(226,19,110,0.4);">
+          💳 সেলার নাম্বারটি কপি করে বিকাশ পেমেন্ট গেটওয়েতে যান (৳${total})
+        </button>
+      </div>
+    `;
+  } else if(method.includes('Nagad') || method.includes('নগদ')) {
+    box.innerHTML = `
+      <div style="background:#1d1410;border:1px solid #f7931e;padding:12px;border-radius:10px;text-align:center;">
+        <div style="color:#f7931e;font-weight:bold;font-size:14px;margin-bottom:4px;">
+          <i class="fa-solid fa-bolt"></i> দারাজ অফিশিয়াল নগদ পেমেন্ট গেটওয়ে
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          রিসেলার নম্বর: <strong style="color:var(--gold);">${paymentSettings.nagad || '017XXXXXXXX'}</strong> (${paymentSettings.nagadType || 'Send Money'}) | প্রদেয় মোট টাকা: <strong style="color:var(--success);">৳${total}</strong>
+        </div>
+        <button type="button" onclick="openOfficialPaymentModal('nagad')" style="background:#f7931e;color:#fff;padding:10px 20px;font-size:14px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;width:100%;box-shadow:0 4px 12px rgba(247,147,30,0.4);">
+          💳  সেলার নাম্বারটি কপি করে নগদ পেমেন্ট গেটওয়েতে যান (৳${total})
+        </button>
+      </div>
+    `;
+  } else if(method.includes('dbbl') || method.includes('DBBL') || method.includes('রকেট')) {
+    box.innerHTML = `
+      <div style="background:#17101a;border:1px solid #8c2d82;padding:12px;border-radius:10px;text-align:center;">
+        <div style="color:#ba68c8;font-weight:bold;font-size:14px;margin-bottom:4px;">
+          <i class="fa-solid fa-bolt"></i> দারাজ অফিশিয়াল DBBL / রকেট পেমেন্ট গেটওয়ে
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          রিসেলার নম্বর: <strong style="color:var(--gold);">${paymentSettings.dbbl || '017XXXXXXXX'}</strong> (${paymentSettings.dbblType || 'Send Money'}) | প্রদেয় মোট টাকা: <strong style="color:var(--success);">৳${total}</strong>
+        </div>
+        <button type="button" onclick="openOfficialPaymentModal('rocket')" style="background:#8c2d82;color:#fff;padding:10px 20px;font-size:14px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;width:100%;box-shadow:0 4px 12px rgba(140,45,130,0.4);">
+          💳  সেলার নাম্বারটি কপি করে রকেট পেমেন্ট গেটওয়েতে যান (৳${total})
+        </button>
+      </div>
+    `;
+  } else if(method.includes('ব্যাংকিং') || method.includes('Bank')) {
+    box.innerHTML = `
+      <div style="background:#10161d;border:1px solid #0288d1;padding:12px;border-radius:10px;text-align:center;">
+        <div style="color:#0288d1;font-weight:bold;font-size:14px;margin-bottom:4px;">
+          <i class="fa-solid fa-building-columns"></i> অফিশিয়াল ব্যাংক অনলাইন গেটওয়ে
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          রিসেলার একাউন্ট: <strong style="color:var(--gold);">${paymentSettings.bank || 'Online Banking'}</strong> (${paymentSettings.bankType || 'Make Payment'}) | প্রদেয় মোট টাকা: <strong style="color:var(--success);">৳${total}</strong>
+        </div>
+        <button type="button" onclick="openOfficialPaymentModal('bank')" style="background:#0288d1;color:#fff;padding:10px 20px;font-size:14px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;width:100%;box-shadow:0 4px 12px rgba(2,136,209,0.4);">
+          💳 সেলার নাম্বারটি কপি করে ব্যাংক পেমেন্ট গেটওয়েতে যান (৳${total})
+        </button>
+      </div>
+    `;
+  } else {
+    box.innerHTML = `
+      <div style="background:#14141d;border:1px solid #333;padding:10px 12px;border-radius:8px;font-size:13px;color:var(--muted);">
+        <i class="fa-solid fa-hand-holding-dollar" style="color:var(--gold);"></i> <strong>ক্যাশ অন ডেলিভারি:</strong> পণ্য ডেলিভারি পাওয়ার সময় নগদ মূল্য পরিশোধ করুন।
+      </div>
+    `;
+  }
+}
+
+let activeGatewayBrand = 'bkash';
+
+function openOfficialPaymentModal(brand) {
+  activeGatewayBrand = brand || 'bkash';
+  recordNavState();
+
+  const modal = document.getElementById('officialPaymentModal');
+  const card = document.getElementById('officialGatewayCard');
+  const header = document.getElementById('gatewayHeader');
+  const brandTitle = document.getElementById('gatewayBrandTitle');
+  const confirmBtn = document.getElementById('btnGatewayConfirm');
+  const helpline = document.getElementById('gatewayHelpline');
+  const copyright = document.getElementById('gatewayCopyright');
+  const resellerNumEl = document.getElementById('gatewayResellerNumber');
+  const txTypeEl = document.getElementById('gatewayTxType');
+
+  const total = calculateGrandTotalAmount();
+  document.getElementById('gatewayHeaderAmount').innerText = '৳ ' + total;
+  document.getElementById('gatewayOrderTotal').innerText = '৳ ' + total;
+
+  const userPhone = localStorage.getItem('userPhone') || '';
+  const phoneInput = document.getElementById('gatewayCustomerPhone');
+  if(phoneInput) phoneInput.value = userPhone;
+
+  if(activeGatewayBrand === 'bkash') {
+    if(card) card.style.borderColor = '#e2136e';
+    if(header) header.style.background = '#e2136e';
+    if(brandTitle) brandTitle.innerText = 'Your bKash Account Number';
+    if(confirmBtn) {
+      confirmBtn.style.background = '#e2136e';
+      confirmBtn.style.boxShadow = '0 4px 14px rgba(226,19,110,0.4)';
+    }
+    if(helpline) helpline.innerText = '16247';
+    if(copyright) copyright.innerText = '© 2026 bKash, All Rights Reserved';
+    if(resellerNumEl) resellerNumEl.innerText = paymentSettings.bkash || '017XXXXXXXX';
+    if(txTypeEl) txTypeEl.innerText = (paymentSettings.bkashType || 'Send Money') + ' (সেন্ড মানি)';
+  } else if(activeGatewayBrand === 'nagad') {
+    if(card) card.style.borderColor = '#f7931e';
+    if(header) header.style.background = '#f7931e';
+    if(brandTitle) brandTitle.innerText = 'Your Nagad Account Number';
+    if(confirmBtn) {
+      confirmBtn.style.background = '#f7931e';
+      confirmBtn.style.boxShadow = '0 4px 14px rgba(247,147,30,0.4)';
+    }
+    if(helpline) helpline.innerText = '16167';
+    if(copyright) copyright.innerText = '© 2026 Nagad, All Rights Reserved';
+    if(resellerNumEl) resellerNumEl.innerText = paymentSettings.nagad || '017XXXXXXXX';
+    if(txTypeEl) txTypeEl.innerText = (paymentSettings.nagadType || 'Send Money') + ' (সেন্ড মানি)';
+  } else if(activeGatewayBrand === 'rocket') {
+    if(card) card.style.borderColor = '#8c2d82';
+    if(header) header.style.background = '#8c2d82';
+    if(brandTitle) brandTitle.innerText = 'Your Rocket / DBBL Account Number';
+    if(confirmBtn) {
+      confirmBtn.style.background = '#8c2d82';
+      confirmBtn.style.boxShadow = '0 4px 14px rgba(140,45,130,0.4)';
+    }
+    if(helpline) helpline.innerText = '16216';
+    if(copyright) copyright.innerText = '© 2026 DBBL Rocket, All Rights Reserved';
+    if(resellerNumEl) resellerNumEl.innerText = paymentSettings.dbbl || '017XXXXXXXX';
+    if(txTypeEl) txTypeEl.innerText = (paymentSettings.dbblType || 'Send Money') + ' (সেন্ড মানি)';
+  } else {
+    if(card) card.style.borderColor = '#0288d1';
+    if(header) header.style.background = '#0288d1';
+    if(brandTitle) brandTitle.innerText = 'Your Bank / Card Account Number';
+    if(confirmBtn) {
+      confirmBtn.style.background = '#0288d1';
+      confirmBtn.style.boxShadow = '0 4px 14px rgba(2,136,209,0.4)';
+    }
+    if(helpline) helpline.innerText = '16236';
+    if(copyright) copyright.innerText = '© 2026 Banking Gateway, All Rights Reserved';
+    if(resellerNumEl) resellerNumEl.innerText = paymentSettings.bank || 'Online Banking';
+    if(txTypeEl) txTypeEl.innerText = (paymentSettings.bankType || 'Make Payment') + ' (পেমেন্ট)';
+  }
+
+  if(modal) modal.style.display = 'flex';
+  syncNavigationUI();
+}
+
+function closeOfficialPaymentModal() {
+  dismissModalAndRestore('officialPaymentModal');
+}
+
+function confirmGatewayPayment() {
+  const custPhone = (document.getElementById('gatewayCustomerPhone')?.value || '').trim();
+  const agree = document.getElementById('gatewayTermsAgree')?.checked;
+
+  if(!custPhone) {
+    alert('দয়া করে আপনার বিকাশ/নগদ/রকেট একাউন্ট নম্বরটি প্রদান করুন!');
+    return;
+  }
+  if(!agree) {
+    alert('পেমেন্ট এগিয়ে নিতে শর্তাবলীতে টিক চিহ্ন দিন!');
+    return;
+  }
+
+  const total = calculateGrandTotalAmount();
+  let resellerNumber = '017XXXXXXXX';
+  let txType = 'Send Money';
+
+  if(activeGatewayBrand === 'bkash') {
+    resellerNumber = paymentSettings.bkash || '017XXXXXXXX';
+    txType = paymentSettings.bkashType || 'Send Money';
+  } else if(activeGatewayBrand === 'nagad') {
+    resellerNumber = paymentSettings.nagad || '017XXXXXXXX';
+    txType = paymentSettings.nagadType || 'Send Money';
+  } else if(activeGatewayBrand === 'rocket') {
+    resellerNumber = paymentSettings.dbbl || '017XXXXXXXX';
+    txType = paymentSettings.dbblType || 'Send Money';
+  } else {
+    resellerNumber = paymentSettings.bank || 'Online Banking';
+    txType = paymentSettings.bankType || 'Make Payment';
+  }
+
+  // Auto Copy reseller number and total amount to clipboard
+  const copyText = `${resellerNumber} (টাকা: ${total} ৳)`;
+  if(navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(copyText).catch(e => console.log('Clipboard copy err:', e));
+  }
+
+  alert(`মার্চেন্ট/রিসেলার নম্বর: ${resellerNumber}
+প্রদেয় মূল্য: ৳${total} (${txType})
+
+নম্বর ও টাকা ক্লিপবোর্ডে কপি করা হয়েছে! কাস্টমার অ্যাপে প্রবেশ করে পিন দিয়ে পেমেন্ট সম্পন্ন করুন।`);
+
+  // Launch Native App Deep Link / Intent
+  triggerDirectAppPayment(activeGatewayBrand, resellerNumber, total);
+
+  closeOfficialPaymentModal();
+}
+
+function triggerDirectAppPayment(brand, targetNumber, amount) {
+  let appUrl = '';
+  let fallbackUrl = '';
+
+  if(brand === 'bkash') {
+    appUrl = 'intent://#Intent;scheme=bkash;package=com.bKash.customerapp;end';
+    fallbackUrl = 'https://play.google.com/store/apps/details?id=com.bKash.customerapp';
+  } else if(brand === 'nagad') {
+    appUrl = 'intent://#Intent;scheme=nagad;package=com.nagad.customer;end';
+    fallbackUrl = 'https://play.google.com/store/apps/details?id=com.nagad.customer';
+  } else if(brand === 'rocket') {
+    appUrl = 'intent://#Intent;scheme=rocket;package=com.dbbl.nexus.pay;end';
+    fallbackUrl = 'https://play.google.com/store/apps/details?id=com.dbbl.nexus.pay';
+  } else {
+    appUrl = 'intent://#Intent;scheme=nexuspay;package=com.dbbl.nexus.pay;end';
+    fallbackUrl = 'https://play.google.com/store/apps/details?id=com.dbbl.nexus.pay';
+  }
+
+  const start = Date.now();
+  window.location.href = appUrl;
+
+  setTimeout(function() {
+    if(Date.now() - start < 2000) {
+      window.location.href = fallbackUrl;
+    }
+  }, 1500);
+}
+
+function savePaymentSettings() {
+  const bkash = document.getElementById('payBkashInput')?.value.trim() || "017XXXXXXXX";
+  const bkashType = document.getElementById('payBkashTypeSelect')?.value || "Send Money";
+
+  const nagad = document.getElementById('payNagadInput')?.value.trim() || "017XXXXXXXX";
+  const nagadType = document.getElementById('payNagadTypeSelect')?.value || "Send Money";
+
+  const dbbl = document.getElementById('payDbblInput')?.value.trim() || "017XXXXXXXX";
+  const dbblType = document.getElementById('payDbblTypeSelect')?.value || "Send Money";
+
+  const bank = document.getElementById('payBankInput')?.value.trim() || "Online Banking";
+  const bankType = document.getElementById('payBankTypeSelect')?.value || "Make Payment";
+
+  paymentSettings = { bkash, bkashType, nagad, nagadType, dbbl, dbblType, bank, bankType, cod: "ক্যাশ অন ডেলিভারি" };
+  localStorage.setItem('paymentSettings', JSON.stringify(paymentSettings));
+
+  if(typeof syncShopSetting === 'function') {
+    syncShopSetting('paymentSettings', paymentSettings);
+  }
+
+  updatePaymentMethodNotice();
+  alert('পেমেন্ট মেথড, রিসেলার নম্বর ও কাস্টমাইজেশন সফলভাবে সেভ করা হয়েছে!');
+}
+
+function populatePaymentFieldsInAdmin() {
+  if(document.getElementById('payBkashInput')) document.getElementById('payBkashInput').value = paymentSettings.bkash || '';
+  if(document.getElementById('payBkashTypeSelect')) document.getElementById('payBkashTypeSelect').value = paymentSettings.bkashType || 'Send Money';
+
+  if(document.getElementById('payNagadInput')) document.getElementById('payNagadInput').value = paymentSettings.nagad || '';
+  if(document.getElementById('payNagadTypeSelect')) document.getElementById('payNagadTypeSelect').value = paymentSettings.nagadType || 'Send Money';
+
+  if(document.getElementById('payDbblInput')) document.getElementById('payDbblInput').value = paymentSettings.dbbl || '';
+  if(document.getElementById('payDbblTypeSelect')) document.getElementById('payDbblTypeSelect').value = paymentSettings.dbblType || 'Send Money';
+
+  if(document.getElementById('payBankInput')) document.getElementById('payBankInput').value = paymentSettings.bank || '';
+  if(document.getElementById('payBankTypeSelect')) document.getElementById('payBankTypeSelect').value = paymentSettings.bankType || 'Make Payment';
+}
+
 function populateDeliveryOptions(){
   const sel = document.getElementById('cDeliveryArea');
   if(sel){
@@ -2909,8 +3349,10 @@ async function submitOrder(e){
     let subtotal = 0;
     selectedCart.forEach(item => subtotal += Number(item.price) * (item.qty || 1));
 
+    const paymentMethod = document.getElementById('cPaymentMethod')?.value || 'Cash on Delivery';
     const newOrder = {
       orderId: 'ORD-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)),
+      paymentMethod: paymentMethod,
       accessToken: (crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16))),
       date: new Date().toLocaleString('bn-BD'),
       phone: phone,
@@ -4204,6 +4646,7 @@ async function loadShopSettingsFromCloud(){
   const { data, error } = await supabaseClient.from('shop_settings').select('setting_key,setting_value');
   if(error){ console.error('Settings load failed:', error.message); return; }
   (data || []).forEach(row => {
+    if(row.setting_key === 'paymentSettings') paymentSettings = row.setting_value || paymentSettings;
     if(row.setting_key === 'deliverySettings') deliverySettings = row.setting_value;
     if(row.setting_key === 'customCategories') customCategories = row.setting_value || [];
     if(row.setting_key === 'countrySettings') countrySettings = row.setting_value || countrySettings;
@@ -4215,7 +4658,7 @@ async function loadShopSettingsFromCloud(){
   localStorage.setItem('countrySettings', JSON.stringify(countrySettings));
   localStorage.setItem('profitSettings', JSON.stringify(profitSettings));
   localStorage.setItem('blockedUsers', JSON.stringify(blockedUsers));
-  populateCountryPermissionDropdown(); populateDeliveryOptions(); populateProfitLabels();
+  populateCountryPermissionDropdown(); populateDeliveryOptions(); populateProfitLabels(); populatePaymentFieldsInAdmin(); updatePaymentMethodNotice();
 }
 
 function subscribeSupabaseChanges(){
