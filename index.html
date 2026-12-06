@@ -743,6 +743,32 @@ button:hover{
   </div>
 </div>
 
+<!-- CATEGORY MANAGER MODAL -->
+<div class="modal" id="categoryManagerModal" style="z-index:1060;">
+  <div class="modal-content" style="max-width:550px;">
+    <span class="close-modal" onclick="closeCategoryManagerModal()">&times;</span>
+    <h3 style="color:var(--gold);margin-top:0;display:flex;align-items:center;gap:10px;">
+      <i class="fa-solid fa-list-check"></i> ক্যাটাগরি ম্যানেজমেন্ট
+    </h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:15px;">
+      এখানে নতুন ক্যাটাগরি যোগ করুন, বিদ্যমান ক্যাটাগরি এডিট করুন বা ডিলিট করুন।
+    </p>
+
+    <label style="font-size:13px;color:var(--gold);font-weight:bold;">নতুন ক্যাটাগরি যোগ করুন:</label>
+    <div style="display:flex;gap:8px;margin-top:4px;margin-bottom:20px;">
+      <input id="newCatModalInput" placeholder="যেমন: Sports & Fitness..." style="margin:0;">
+      <button type="button" onclick="addNewCategoryFromModal()" class="btn-info" style="width:auto;white-space:nowrap;margin:0;padding:10px 16px;">
+        <i class="fa-solid fa-plus"></i> যোগ করুন
+      </button>
+    </div>
+
+    <label style="font-size:13px;color:var(--gold);font-weight:bold;">বিদ্যমান ক্যাটাগরি সমূহ:</label>
+    <div id="categoryManagerList" style="max-height:300px;overflow-y:auto;margin-top:8px;display:flex;flex-direction:column;gap:8px;padding-right:4px;">
+      <!-- Populated via JS -->
+    </div>
+  </div>
+</div>
+
 <!-- CHECKOUT MODAL -->
 <div class="modal" id="checkoutModal">
   <div class="modal-content">
@@ -1056,10 +1082,23 @@ button:hover{
 
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <div style="flex:1;min-width:160px;">
-              <label>ক্যাটাগরি নির্বাচন করুন:</label>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <label style="margin:0;">ক্যাটাগরি নির্বাচন করুন:</label>
+                <button type="button" onclick="openCategoryManagerModal()" style="width:auto;padding:2px 8px;margin:0;font-size:11px;background:rgba(212,175,55,0.15);color:var(--gold);border:1px solid var(--gold);border-radius:4px;cursor:pointer;">
+                  <i class="fa-solid fa-gear"></i> ম্যানেজ
+                </button>
+              </div>
               <select id="pcatSelect" onchange="toggleCustomCategoryInput()">
                 <!-- Populated via JS -->
               </select>
+              <div id="catActionBtns" style="display:none;gap:6px;margin-top:4px;">
+                <button type="button" onclick="editSelectedCategory()" style="flex:1;padding:4px 8px;margin:0;font-size:12px;background:var(--warning);color:#fff;border:none;border-radius:4px;cursor:pointer;">
+                  <i class="fa-solid fa-pen-to-square"></i> এডিট
+                </button>
+                <button type="button" onclick="deleteSelectedCategory()" style="flex:1;padding:4px 8px;margin:0;font-size:12px;background:var(--danger);color:#fff;border:none;border-radius:4px;cursor:pointer;">
+                  <i class="fa-solid fa-trash"></i> ডিলিট
+                </button>
+              </div>
             </div>
             <div style="flex:1;min-width:160px;" id="customCatBox" class="hidden">
               <label>নতুন ক্যাটাগরির নাম লিখুন:</label>
@@ -2119,7 +2158,7 @@ function populateThemeFieldsInAdmin() {
 // GLOBAL NAVIGATION HISTORY + SINGLE ACTIVE PAGE SCROLL
 let navHistoryStack = [];
 
-const SHOP_MODAL_IDS = ['checkoutModal', 'imgSliderModal', 'customerOrdersModal', 'adminModal', 'customerLoginModal', 'officialPaymentModal'];
+const SHOP_MODAL_IDS = ['checkoutModal', 'imgSliderModal', 'customerOrdersModal', 'adminModal', 'customerLoginModal', 'officialPaymentModal', 'categoryManagerModal'];
 
 function getCurrentState() {
   const visible = id => {
@@ -2284,7 +2323,7 @@ function dismissModalAndRestore(modalId) {
 }
 
 // INITIAL DATA & STORAGE
-let defaultCategories = ["ইলেকট্রনিক্স (Electronics)", "গ্যাজেট (Gadgets)", "ফ্যাশন (Fashion)", "হোম ও লাইফস্টাইল (Home & Lifestyle)", "বিউটি ও কেয়ার (Beauty & Care)"];
+let defaultCategories = JSON.parse(localStorage.getItem("defaultCategories") || '["ইলেকট্রনিক্স (Electronics)", "গ্যাজেট (Gadgets)", "ফ্যাশন (Fashion)", "হোম ও লাইফস্টাইল (Home & Lifestyle)", "বিউটি ও কেয়ার (Beauty & Care)"]');
 let customCategories = JSON.parse(localStorage.getItem('customCategories') || '[]');
 
 let paymentSettings = JSON.parse(localStorage.getItem('paymentSettings') || JSON.stringify({
@@ -2634,11 +2673,240 @@ function populateCategoryDropdowns(){
 function toggleCustomCategoryInput(){
   const sel = document.getElementById('pcatSelect').value;
   const customBox = document.getElementById('customCatBox');
+  const catActionBtns = document.getElementById('catActionBtns');
+  
   if(sel === '__NEW__'){
     if(customBox) customBox.classList.remove('hidden');
+    if(catActionBtns) catActionBtns.style.display = 'none';
   } else {
     if(customBox) customBox.classList.add('hidden');
+    if(catActionBtns){
+      if(sel !== '' && sel !== '__NEW__'){
+        catActionBtns.style.display = 'flex';
+      } else {
+        catActionBtns.style.display = 'none';
+      }
+    }
   }
+}
+
+// CATEGORY MANAGEMENT FUNCTIONS
+function openCategoryManagerModal(){
+  if(typeof recordNavState === 'function') recordNavState();
+  const modal = document.getElementById('categoryManagerModal');
+  if(modal){
+    modal.style.display = 'flex';
+    renderCategoryManagerList();
+    if(typeof syncNavigationUI === 'function') syncNavigationUI();
+  }
+}
+
+function closeCategoryManagerModal(){
+  if(typeof dismissModalAndRestore === 'function'){
+    dismissModalAndRestore('categoryManagerModal');
+  } else {
+    const modal = document.getElementById('categoryManagerModal');
+    if(modal) modal.style.display = 'none';
+  }
+}
+
+function renderCategoryManagerList(){
+  const container = document.getElementById('categoryManagerList');
+  if(!container) return;
+
+  const allCats = Array.from(new Set([...defaultCategories, ...customCategories, ...products.map(p => p.category).filter(Boolean)]));
+
+  if(allCats.length === 0){
+    container.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:15px;">কোন ক্যাটাগরি পাওয়া যায়নি।</div>';
+    return;
+  }
+
+  container.innerHTML = allCats.map(cat => {
+    const count = products.filter(p => p.category === cat).length;
+    const safeCat = cat.replace(/'/g, "\'");
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#1a1a20;padding:10px 14px;border-radius:8px;border:1px solid var(--border);">
+        <div>
+          <strong style="color:var(--text);font-size:14px;">${cat}</strong>
+          <span style="font-size:12px;color:var(--muted);margin-left:8px;">(${count}টি পণ্য)</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" onclick="editSelectedCategory('${safeCat}')" style="width:auto;padding:4px 10px;font-size:12px;background:var(--warning);color:#fff;border:none;border-radius:4px;cursor:pointer;">
+            <i class="fa-solid fa-pen-to-square"></i> এডিট
+          </button>
+          <button type="button" onclick="deleteSelectedCategory('${safeCat}')" style="width:auto;padding:4px 10px;font-size:12px;background:var(--danger);color:#fff;border:none;border-radius:4px;cursor:pointer;">
+            <i class="fa-solid fa-trash"></i> ডিলিট
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function addNewCategoryFromModal(){
+  const input = document.getElementById('newCatModalInput');
+  const catName = input ? input.value.trim() : '';
+  if(!catName){
+    alert('নতুন ক্যাটাগরির নাম লিখুন!');
+    return;
+  }
+  const allCats = Array.from(new Set([...defaultCategories, ...customCategories, ...products.map(p => p.category).filter(Boolean)]));
+  if(allCats.includes(catName)){
+    alert(`"${catName}" নামের ক্যাটাগরি ইতিমধ্যে বিদ্যমান!`);
+    return;
+  }
+  customCategories.push(catName);
+  localStorage.setItem('customCategories', JSON.stringify(customCategories));
+  if(typeof cloudReady !== 'undefined' && cloudReady && typeof isAdmin !== 'undefined' && isAdmin){
+    await syncShopSetting('customCategories', customCategories);
+  }
+  if(input) input.value = '';
+  populateCategoryDropdowns();
+  renderCategoryManagerList();
+  render();
+  alert(`"${catName}" ক্যাটাগরি সফলভাবে যোগ করা হয়েছে!`);
+}
+
+async function editSelectedCategory(targetCat){
+  const cat = targetCat || document.getElementById('pcatSelect').value;
+  if(!cat || cat === '__NEW__'){
+    alert('অনুগ্রহ করে সম্পাদনা করার জন্য একটি ক্যাটাগরি নির্বাচন করুন!');
+    return;
+  }
+
+  const newCatName = prompt(`"${cat}" ক্যাটাগরির নতুন নাম লিখুন:`, cat);
+  if(!newCatName || !newCatName.trim()){
+    return;
+  }
+
+  const trimmedNewCat = newCatName.trim();
+  if(trimmedNewCat === cat){
+    return;
+  }
+
+  const allCats = Array.from(new Set([...defaultCategories, ...customCategories, ...products.map(p => p.category).filter(Boolean)]));
+  if(allCats.includes(trimmedNewCat)){
+    alert(`"${trimmedNewCat}" নামের একটি ক্যাটাগরি ইতিমধ্যে বিদ্যমান!`);
+    return;
+  }
+
+  let defIndex = defaultCategories.indexOf(cat);
+  if(defIndex !== -1){
+    defaultCategories[defIndex] = trimmedNewCat;
+  }
+
+  let custIndex = customCategories.indexOf(cat);
+  if(custIndex !== -1){
+    customCategories[custIndex] = trimmedNewCat;
+  } else if(defIndex === -1) {
+    customCategories.push(trimmedNewCat);
+  }
+
+  let updatedCount = 0;
+  products.forEach(p => {
+    if(p.category === cat){
+      p.category = trimmedNewCat;
+      updatedCount++;
+    }
+  });
+
+  localStorage.setItem('defaultCategories', JSON.stringify(defaultCategories));
+  localStorage.setItem('customCategories', JSON.stringify(customCategories));
+  if(updatedCount > 0){
+    localStorage.setItem('products', JSON.stringify(products));
+    if(typeof cloudReady !== 'undefined' && cloudReady && typeof isAdmin !== 'undefined' && isAdmin){
+      await syncProductsToCloud();
+    }
+  }
+
+  if(typeof cloudReady !== 'undefined' && cloudReady && typeof isAdmin !== 'undefined' && isAdmin){
+    await syncShopSetting('customCategories', customCategories);
+    await syncShopSetting('defaultCategories', defaultCategories);
+  }
+
+  if(typeof activeCategoryFilter !== 'undefined' && activeCategoryFilter === cat){
+    activeCategoryFilter = trimmedNewCat;
+  }
+
+  populateCategoryDropdowns();
+
+  const pcatSelect = document.getElementById('pcatSelect');
+  if(pcatSelect){
+    pcatSelect.value = trimmedNewCat;
+    toggleCustomCategoryInput();
+  }
+
+  renderCategoryManagerList();
+  render();
+  if(typeof renderAnalytics === 'function') renderAnalytics();
+
+  alert(`"${cat}" ক্যাটাগরি সফলভাবে পরিবর্তন করে "${trimmedNewCat}" করা হয়েছে!`);
+}
+
+async function deleteSelectedCategory(targetCat){
+  const cat = targetCat || document.getElementById('pcatSelect').value;
+  if(!cat || cat === '__NEW__'){
+    alert('অনুগ্রহ করে মুছে ফেলার জন্য একটি ক্যাটাগরি নির্বাচন করুন!');
+    return;
+  }
+
+  let confirmed = false;
+  if(typeof showCustomConfirm === 'function'){
+    confirmed = await showCustomConfirm(
+      `আপনি কি নিশ্চিত যে "${cat}" ক্যাটাগরি ডিলিট করতে চান?
+
+এই ক্যাটাগরির অন্তর্ভুক্ত পণ্যের ক্যাটাগরি ফাকা হয়ে যাবে।`,
+      'ক্যাটাগরি ডিলিট',
+      'danger'
+    );
+  } else {
+    confirmed = confirm(`আপনি কি নিশ্চিত যে "${cat}" ক্যাটাগরি ডিলিট করতে চান?`);
+  }
+
+  if(!confirmed) return;
+
+  defaultCategories = defaultCategories.filter(c => c !== cat);
+  customCategories = customCategories.filter(c => c !== cat);
+
+  let updatedCount = 0;
+  products.forEach(p => {
+    if(p.category === cat){
+      p.category = '';
+      updatedCount++;
+    }
+  });
+
+  localStorage.setItem('defaultCategories', JSON.stringify(defaultCategories));
+  localStorage.setItem('customCategories', JSON.stringify(customCategories));
+  if(updatedCount > 0){
+    localStorage.setItem('products', JSON.stringify(products));
+    if(typeof cloudReady !== 'undefined' && cloudReady && typeof isAdmin !== 'undefined' && isAdmin){
+      await syncProductsToCloud();
+    }
+  }
+
+  if(typeof cloudReady !== 'undefined' && cloudReady && typeof isAdmin !== 'undefined' && isAdmin){
+    await syncShopSetting('customCategories', customCategories);
+    await syncShopSetting('defaultCategories', defaultCategories);
+  }
+
+  if(typeof activeCategoryFilter !== 'undefined' && activeCategoryFilter === cat){
+    activeCategoryFilter = '';
+  }
+
+  populateCategoryDropdowns();
+
+  const pcatSelect = document.getElementById('pcatSelect');
+  if(pcatSelect){
+    pcatSelect.value = '';
+    toggleCustomCategoryInput();
+  }
+
+  renderCategoryManagerList();
+  render();
+  if(typeof renderAnalytics === 'function') renderAnalytics();
+
+  alert(`"${cat}" ক্যাটাগরি সফলভাবে মুছে ফেলা হয়েছে!`);
 }
 
 // POPULATE DELIVERY OPTIONS FROM ADMIN SETTINGS
@@ -3838,6 +4106,7 @@ async function saveProduct(e){
       if(!customCategories.includes(customCat)){
         customCategories.push(customCat);
         localStorage.setItem('customCategories', JSON.stringify(customCategories));
+  localStorage.setItem('defaultCategories', JSON.stringify(defaultCategories));
         syncShopSetting('customCategories', customCategories);
       }
     } else {
@@ -4649,12 +4918,14 @@ async function loadShopSettingsFromCloud(){
     if(row.setting_key === 'paymentSettings') paymentSettings = row.setting_value || paymentSettings;
     if(row.setting_key === 'deliverySettings') deliverySettings = row.setting_value;
     if(row.setting_key === 'customCategories') customCategories = row.setting_value || [];
+    if(row.setting_key === 'defaultCategories') defaultCategories = row.setting_value || defaultCategories;
     if(row.setting_key === 'countrySettings') countrySettings = row.setting_value || countrySettings;
     if(row.setting_key === 'profitSettings') profitSettings = row.setting_value || profitSettings;
     if(row.setting_key === 'blockedUsers') blockedUsers = row.setting_value || [];
   });
   localStorage.setItem('deliverySettings', JSON.stringify(deliverySettings));
   localStorage.setItem('customCategories', JSON.stringify(customCategories));
+  localStorage.setItem('defaultCategories', JSON.stringify(defaultCategories));
   localStorage.setItem('countrySettings', JSON.stringify(countrySettings));
   localStorage.setItem('profitSettings', JSON.stringify(profitSettings));
   localStorage.setItem('blockedUsers', JSON.stringify(blockedUsers));
