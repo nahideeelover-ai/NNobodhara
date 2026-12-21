@@ -3,13 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <!-- Nobodhara Shop favicon: Google Search and browser tab icon -->
+<!-- Nobodhara Shop favicon: Google Search and browser tab icon -->
 
 <link rel="icon" href="https://i.postimg.cc/YCHn6WZm/IMG-20261129-WA0000.jpg" type="image/jpeg">  
 <link rel="shortcut icon" href="https://i.postimg.cc/YCHn6WZm/IMG-20261129-WA0000.jpg" type="image/jpeg">  
 <link rel="apple-touch-icon" href="https://i.postimg.cc/YCHn6WZm/IMG-20261129-WA0000.jpg">
-  
 <!-- Google Search Console verification: existing verification token preserved -->
 <meta name="google-site-verification" content="OMfasnFKty52JfEGtc5k1lfS0Px3RXXiO2m6Dd79cc0" />
 <!-- Primary SEO -->
@@ -1255,6 +1253,52 @@ button:hover{
       <!-- TAB 4: PASSWORD & SYSTEM SETTINGS -->
       <div id="settingsTab" class="hidden">
 
+        <h4 style="color:var(--gold);margin-top:25px;"><i class="fa-brands fa-telegram"></i> টেলিগ্রাম ব্যাকগ্রাউন্ড অর্ডার নোটিফিকেশন (Telegram Notifications)</h4>
+        <div style="background:#1e1e26;padding:20px;border-radius:10px;border:1px solid var(--border);margin-bottom:25px;">
+          <p style="font-size:13px;color:var(--muted);margin-top:0;">কাস্টমার ওয়েবসাইট থেকে অর্ডার দেওয়া মাত্রই ব্যাকগ্রাউন্ড থেকে সাইলেন্টলি আপনার টেলিগ্রামে সম্পূর্ণ ক্যাশ মেমো চলে যাবে।</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:15px;">
+            <div>
+              <label>নোটিফিকেশন স্ট্যাটাস:</label>
+              <select id="tgStatusSelect">
+                <option value="ENABLED">✅  (Enabled)</option>
+                <option value="DISABLED">❌ বন্ধ (Disabled)</option>
+              </select>
+            </div>
+            <div>
+              <label>Telegram Bot Token:</label>
+              <input id="tgTokenInput" value="9222212982:AAG62CNMcz-x2oWZ6_nHKIr3NMIf90Brl8A" placeholder="যেমন: 9222212982:AAG62CNMcz...">
+            </div>
+            <div>
+              <label>Telegram Chat ID:</label>
+              <input id="tgChatIdInput" value="6673716587" placeholder="যেমন: 6673716587">
+            </div>
+          </div>
+          <button onclick="saveTelegramSettingsFromAdmin()" class="btn-success" style="margin-top:15px;width:auto;padding:10px 24px;">
+            <i class="fa-solid fa-floppy-disk"></i> টেলিগ্রাম সেটিংস সেভ করুন
+          </button>
+        </div>
+
+        <h4 style="color:var(--gold);margin-top:25px;"><i class="fa-brands fa-whatsapp"></i> হোয়াটসঅ্যাপ নম্বর কাস্টমাইজেশন (WhatsApp Direct Link)</h4>
+        <div style="background:#1e1e26;padding:20px;border-radius:10px;border:1px solid var(--border);margin-bottom:25px;">
+          <p style="font-size:13px;color:var(--muted);margin-top:0;">কাস্টমার অর্ডার সাবমিট করার পর আপনার ডাইরেক্ট হোয়াটসঅ্যাপ নম্বরে মেমোর লিঙ্ক ওপেন হবে (যদি চালু রাখা হয়)।</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:15px;">
+            <div>
+              <label>নোটিফিকেশন স্ট্যাটাস:</label>
+              <select id="waStatusSelect">
+                <option value="ENABLED">✅  (Enabled)</option>
+                <option value="DISABLED">❌ বন্ধ (Disabled)</option>
+              </select>
+            </div>
+            <div>
+              <label>এডমিন হোয়াটসঅ্যাপ নম্বর:</label>
+              <input id="waPhoneInput" value="01781289746" placeholder="যেমন: 01781289746">
+            </div>
+          </div>
+          <button onclick="saveWhatsAppSettingsFromAdmin()" class="btn-success" style="margin-top:15px;width:auto;padding:10px 24px;">
+            <i class="fa-solid fa-floppy-disk"></i> হোয়াটসঅ্যাপ সেটিংস সেভ করুন
+          </button>
+        </div>
+
         <h4 style="color:var(--gold);margin-top:25px;"><i class="fa-solid fa-user-gear"></i> কাস্টমার এর অর্ডার সমূহ দেখা ও প্রিন্ট নিয়ন্ত্রণ (Customer Orders Control)</h4>
         <div style="background:#1e1e26;padding:20px;border-radius:10px;border:1px solid var(--border);margin-bottom:25px;">
           <p style="font-size:13px;color:var(--muted);margin-top:0;">কাস্টমার প্যানেলে গ্রাহকরা তাদের নিজ অর্ডারসমূহ দেখতে বা ক্যাশ মেমো প্রিন্ট করতে পারবে কিনা তা এখান থেকে নিয়ন্ত্রণ করুন।</p>
@@ -1648,7 +1692,7 @@ async function loadShopThemeFromCloud() {
       shopThemeSettings = data.setting_value;
       localStorage.setItem('shopThemeSettings', JSON.stringify(shopThemeSettings));
       applyThemeSettings(shopThemeSettings);
-      populateThemeFieldsInAdmin(); populateCustomerOrderSettingsInAdmin(); populateQRSettingsInAdmin();
+      populateThemeFieldsInAdmin(); populateCustomerOrderSettingsInAdmin(); populateQRSettingsInAdmin(); populateTelegramSettingsInAdmin(); populateWhatsAppSettingsInAdmin();
       return;
     }
   } catch(e) {
@@ -1661,7 +1705,7 @@ async function loadShopThemeFromCloud() {
       shopThemeSettings = data.setting_value;
       localStorage.setItem('shopThemeSettings', JSON.stringify(shopThemeSettings));
       applyThemeSettings(shopThemeSettings);
-      populateThemeFieldsInAdmin(); populateCustomerOrderSettingsInAdmin(); populateQRSettingsInAdmin();
+      populateThemeFieldsInAdmin(); populateCustomerOrderSettingsInAdmin(); populateQRSettingsInAdmin(); populateTelegramSettingsInAdmin(); populateWhatsAppSettingsInAdmin();
     }
   } catch(err) {
     console.error('Theme load error:', err);
@@ -2386,6 +2430,12 @@ function switchAdminTabSilent(tabId) {
   const btnMap = { analyticsTab: 0, productsTab: 1, ordersTab: 2, usersTab: 3, settingsTab: 4 };
   const btns = document.querySelectorAll('.tab-btn');
   if(btnMap[tabId] !== undefined && btns[btnMap[tabId]]) btns[btnMap[tabId]].classList.add('active');
+
+  if(tabId === 'analyticsTab') renderAnalytics();
+  if(tabId === 'ordersTab') {
+    renderOrders();
+    if(cloudReady && isAdmin) loadOrdersFromCloud();
+  }
 }
 
 function restoreState(state) {
@@ -2567,7 +2617,7 @@ window.onload = function(){
   updatePaymentMethodNotice();
   applyThemeSettings(shopThemeSettings);
   populateCountryPermissionDropdown();
-  populateThemeFieldsInAdmin(); populateCustomerOrderSettingsInAdmin(); populateQRSettingsInAdmin();
+  populateThemeFieldsInAdmin(); populateCustomerOrderSettingsInAdmin(); populateQRSettingsInAdmin(); populateTelegramSettingsInAdmin(); populateWhatsAppSettingsInAdmin();
   renderCategoryPills('');
 
   // Restore customer header UI & session state on page load/refresh
@@ -3780,6 +3830,8 @@ async function submitOrder(e){
 
     orders.push(newOrder);
     localStorage.setItem('orders', JSON.stringify(orders));
+    sendTelegramOrderAlert(newOrder);
+    sendWhatsAppOrderAlert(newOrder);
     await insertOrderToCloud(newOrder);
 
     if(isAdmin) renderAnalytics();
@@ -3820,6 +3872,11 @@ function openAdminModal(){
     document.getElementById('adminAuthBox')?.classList.add('hidden');
     document.getElementById('adminHeaderActions')?.classList.remove('hidden');
     document.getElementById('adminPanel')?.classList.remove('hidden');
+    const ordersTabEl = document.getElementById('ordersTab');
+    if(ordersTabEl && !ordersTabEl.classList.contains('hidden')){
+      renderOrders();
+      if(cloudReady) loadOrdersFromCloud();
+    }
   } else {
     document.getElementById('adminAuthBox')?.classList.remove('hidden');
     document.getElementById('adminHeaderActions')?.classList.add('hidden');
@@ -3891,6 +3948,10 @@ function switchAdminTab(tabId, btn){
   btn.classList.add('active');
 
   if(tabId === 'analyticsTab') renderAnalytics();
+  if(tabId === 'ordersTab') {
+    renderOrders();
+    if(cloudReady && isAdmin) loadOrdersFromCloud();
+  }
   syncNavigationUI();
 }
 
@@ -5733,7 +5794,13 @@ async function loadShopSettingsFromCloud(){
     if(row.setting_key === 'countrySettings') countrySettings = row.setting_value || countrySettings;
     if(row.setting_key === 'profitSettings') profitSettings = row.setting_value || profitSettings;
     if(row.setting_key === 'blockedUsers') blockedUsers = row.setting_value || [];
+    if(row.setting_key === 'telegramSettings') telegramSettings = row.setting_value || telegramSettings;
+    if(row.setting_key === 'whatsappSettings') whatsappSettings = row.setting_value || whatsappSettings;
   });
+  localStorage.setItem('whatsappSettings', JSON.stringify(whatsappSettings));
+  localStorage.setItem('telegramSettings', JSON.stringify(telegramSettings));
+  populateWhatsAppSettingsInAdmin();
+  populateTelegramSettingsInAdmin();
   localStorage.setItem('deliverySettings', JSON.stringify(deliverySettings));
   localStorage.setItem('customCategories', JSON.stringify(customCategories));
   localStorage.setItem('defaultCategories', JSON.stringify(defaultCategories));
@@ -5871,51 +5938,170 @@ async function uploadProductImages(dataUrls){
   return uploaded;
 }
 
+// TELEGRAM & WHATSAPP SETTINGS & NOTIFICATIONS
+let telegramSettings = JSON.parse(localStorage.getItem('telegramSettings') || JSON.stringify({
+  status: 'ENABLED',
+  token: '9222212982:AAG62CNMcz-x2oWZ6_nHKIr3NMIf90Brl8A',
+  chatId: '6673716587'
+}));
+
+let whatsappSettings = JSON.parse(localStorage.getItem('whatsappSettings') || JSON.stringify({
+  status: 'ENABLED',
+  phone: '01781289746'
+}));
+
+function loadTelegramSettingsFromCloud() {
+  const saved = localStorage.getItem('telegramSettings');
+  if (saved) {
+    try { telegramSettings = Object.assign(telegramSettings, JSON.parse(saved)); } catch(e){}
+  }
+}
+
+function loadWhatsAppSettingsFromCloud() {
+  const saved = localStorage.getItem('whatsappSettings');
+  if (saved) {
+    try { whatsappSettings = Object.assign(whatsappSettings, JSON.parse(saved)); } catch(e){}
+  }
+}
+
+function saveTelegramSettingsFromAdmin() {
+  const status = document.getElementById('tgStatusSelect')?.value || 'ENABLED';
+  const token = (document.getElementById('tgTokenInput')?.value || '').trim();
+  const chatId = (document.getElementById('tgChatIdInput')?.value || '').trim();
+  
+  telegramSettings = { status, token, chatId };
+  localStorage.setItem('telegramSettings', JSON.stringify(telegramSettings));
+  if(typeof syncShopSetting === 'function') {
+    syncShopSetting('telegramSettings', telegramSettings);
+  }
+  showCustomAlert('টেলিগ্রাম সেটিংস সফলভাবে সেভ করা হয়েছে!', 'সফল', 'success');
+}
+
+function saveWhatsAppSettingsFromAdmin() {
+  const status = document.getElementById('waStatusSelect')?.value || 'ENABLED';
+  const phone = (document.getElementById('waPhoneInput')?.value || '').trim();
+  
+  whatsappSettings = { status, phone };
+  localStorage.setItem('whatsappSettings', JSON.stringify(whatsappSettings));
+  if(typeof syncShopSetting === 'function') {
+    syncShopSetting('whatsappSettings', whatsappSettings);
+  }
+  showCustomAlert('হোয়াটসঅ্যাপ সেটিংস সফলভাবে সেভ করা হয়েছে!', 'সফল', 'success');
+}
+
+function populateTelegramSettingsInAdmin() {
+  if (document.getElementById('tgStatusSelect')) document.getElementById('tgStatusSelect').value = telegramSettings.status || 'ENABLED';
+  if (document.getElementById('tgTokenInput')) document.getElementById('tgTokenInput').value = telegramSettings.token || '9222212982:AAG62CNMcz-x2oWZ6_nHKIr3NMIf90Brl8A';
+  if (document.getElementById('tgChatIdInput')) document.getElementById('tgChatIdInput').value = telegramSettings.chatId || '6673716587';
+}
+
+function populateWhatsAppSettingsInAdmin() {
+  if (document.getElementById('waStatusSelect')) document.getElementById('waStatusSelect').value = whatsappSettings.status || 'ENABLED';
+  if (document.getElementById('waPhoneInput')) document.getElementById('waPhoneInput').value = whatsappSettings.phone || '01781289746';
+}
+
 function sendTelegramOrderAlert(order){
-  // Telegram bot tokens must not be stored or called from public browser HTML.
-  return;
-  if(!cloudSettings.tgToken || !cloudSettings.tgChatId) return;
+  loadTelegramSettingsFromCloud();
+  const token = (telegramSettings.token || '9222212982:AAG62CNMcz-x2oWZ6_nHKIr3NMIf90Brl8A').trim();
+  const chatId = (telegramSettings.chatId || '6673716587').trim();
+  const status = telegramSettings.status || 'ENABLED';
+
+  if(status === 'DISABLED' || !token || !chatId) return;
 
   let itemsTxt = '';
-  (order.items || []).forEach(it => {
-    itemsTxt += `• ${it.name} x ${it.qty || 1} (৳${Number(it.price) * (it.qty || 1)})
+  (order.items || []).forEach((it, idx) => {
+    const qty = it.qty || 1;
+    const price = Number(it.price) || 0;
+    const total = price * qty;
+    const uStr = it.unit || 'টি';
+    itemsTxt += `${idx + 1}. ${it.name} x ${qty} (${uStr}) - ৳${total}
 `;
   });
 
-  const msg = `🛍️ *নতুন অর্ডার এসেছে!* (${order.orderId})
+  const msg = `🧾 *নতুন অর্ডার মেমো (New Order Memo)*
+-----------------------------------
+🆔 *অর্ডার আইডি:* ${order.orderId}
+📅 *তারিখ:* ${order.date}
 
-` +
-              `👤 *গ্রাহক:* ${order.name}
-` +
-              `📱 *ফোন:* ${order.phone}
-` +
-              `📍 *ঠিকানা:* ${order.address}
-` +
-              `🎨 *কালার:* ${order.color || 'N/A'}
-` +
-              `📝 *নোট:* ${order.comment || 'N/A'}
+👤 *গ্রাহকের নাম:* ${order.name}
+📱 *মোবাইল নম্বর:* ${order.phone}
+📍 *ঠিকানা:* ${order.address}
+🎨 *কালার:* ${order.color || 'N/A'}
+💳 *পেমেন্ট:* ${order.paymentMethod || 'ক্যাশ অন ডেলিভারি'}
+📝 *নোট:* ${order.comment || 'N/A'}
 
-` +
-              `📦 *পণ্যসমূহ:*
-${itemsTxt}
-` +
-              `💰 *সর্বমোট:* ৳${order.grandTotal}
-` +
-              `📅 *তারিখ:* ${order.date}`;
+📦 *পণ্যসমূহ:*
+${itemsTxt}-----------------------------------
+💵 *সাবটোটাল:* ৳${order.subtotal}
+🚚 *ডেলিভারি চার্জ:* ৳${order.deliveryCharge}
+💰 *সর্বমোট প্রদেয়:* ৳${order.grandTotal}
+-----------------------------------`;
 
-  const url = `https://api.telegram.org/bot${cloudSettings.tgToken}/sendMessage`;
+  const url = `https://api.telegram.org/bot${token}/sendMessage`;
   fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      chat_id: cloudSettings.tgChatId,
+      chat_id: chatId,
       text: msg,
       parse_mode: 'Markdown'
     })
   }).catch(e => console.log('Telegram Alert Error:', e));
 }
 
-// INITIAL RENDER
+function sendWhatsAppOrderAlert(order) {
+  loadWhatsAppSettingsFromCloud();
+  const rawPhone = (whatsappSettings.phone || '01781289746').trim();
+  const status = whatsappSettings.status || 'ENABLED';
+
+  if (status === 'DISABLED' || !rawPhone) return;
+
+  let cleanPhone = rawPhone.replace(/[^\d]/g, '');
+  if (cleanPhone.startsWith('01')) {
+    cleanPhone = '88' + cleanPhone;
+  }
+
+  let itemsTxt = '';
+  (order.items || []).forEach((it, idx) => {
+    const qty = it.qty || 1;
+    const price = Number(it.price) || 0;
+    const total = price * qty;
+    const uStr = it.unit || 'টি';
+    itemsTxt += `${idx + 1}. ${it.name} x ${qty} (${uStr}) - ৳${total}\n`;
+  });
+
+  const msg = `🧾 *নতুন অর্ডার মেমো (New Order Memo)*\n` +
+    `-----------------------------------\n` +
+    `🆔 *অর্ডার আইডি:* ${order.orderId}\n` +
+    `📅 *তারিখ:* ${order.date}\n\n` +
+    `👤 *গ্রাহকের নাম:* ${order.name}\n` +
+    `📱 *মোবাইল নম্বর:* ${order.phone}\n` +
+    `📍 *ঠিকানা:* ${order.address}\n` +
+    `🎨 *কালার:* ${order.color || 'N/A'}\n` +
+    `💳 *পেমেন্ট:* ${order.paymentMethod || 'ক্যাশ অন ডেলিভারি'}\n` +
+    `📝 *নোট:* ${order.comment || 'N/A'}\n\n` +
+    `📦 *পণ্যসমূহ:*\n${itemsTxt}` +
+    `-----------------------------------\n` +
+    `💵 *সাবটোটাল:* ৳${order.subtotal}\n` +
+    `🚚 *ডেলিভারি চার্জ:* ৳${order.deliveryCharge}\n` +
+    `💰 *সর্বমোট প্রদেয়:* ৳${order.grandTotal}\n` +
+    `-----------------------------------`;
+
+  const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+
+  try {
+    window.open(waUrl, '_blank');
+  } catch (e) {
+    console.error('WhatsApp direct link open error:', e);
+  }
+
+  if (supabaseClient && cloudReady) {
+    supabaseClient.functions.invoke('send-whatsapp-order', {
+      body: { phone: rawPhone, message: msg }
+    }).catch(e => console.log('WhatsApp Edge function notice:', e));
+  }
+}
+
 initSupabaseSync().then(() => render()).catch(err => console.error("Supabase startup error:", err));
 render();
 syncNavigationUI();
